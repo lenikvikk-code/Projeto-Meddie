@@ -1,0 +1,43 @@
+{
+  "data": "2026-11-23T16:45:01",
+  "codigo": "C:\\Users\\lenik\\Projetos\\Meddie 0.4",
+  "versao": "0.4.1",
+  "modelo": "qwen3.5-texto:4b",
+  "num_ctx": 16384,
+  "memoria_mb": 3269,
+  "linhas": [
+    {
+      "cenario": "fria",
+      "primeiro_token_s": 0.85,
+      "total_s": 6.63,
+      "carga_s": 0.01,
+      "prompt_s": 0.83,
+      "tokens_prompt": 1011,
+      "tok_s": 5.02,
+      "preparo_s": 32.15
+    },
+    {
+      "cenario": "carregado",
+      "primeiro_token_s": 2.2,
+      "total_s": 7.79,
+      "carga_s": 0.01,
+      "prompt_s": 2.18,
+      "tokens_prompt": 1090,
+      "tok_s": 5.01
+    },
+    {
+      "cenario": "retomada",
+      "primeiro_token_s": 2.59,
+      "total_s": 4.85,
+      "carga_s": 0.01,
+      "prompt_s": 2.56,
+      "tokens_prompt": 3437,
+      "tok_s": 4.43,
+      "preparo_s": 76.87,
+      "historico_salvo_tokens": 4041,
+      "historico_lido_tokens": 2777,
+      "lembrou_nome_cidade": true
+    }
+  ],
+  "carregado_mediana_s": 2.2
+}
