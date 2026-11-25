@@ -1,5 +1,26 @@
+# Python
 __pycache__/
 *.pyc
 .venv/
 venv/
 .pytest_cache/
+graphify-out/
+
+# Dados pessoais e de uso (ficam so na maquina)
+**/conversas/
+**/metricas/
+**/registros/
+**/memoria/memoria_base.json
+
+# Android / modelos
+**/app-android/.gradle/
+**/app-android/build/
+**/app-android/app/build/
+**/app-android/app/.cxx/
+**/app-android/local.properties
+**/app-android/build.log
+testes/meddie-celular/llama.cpp/
+*.gguf
+
+# Pacotes antigos
+maddie.zip

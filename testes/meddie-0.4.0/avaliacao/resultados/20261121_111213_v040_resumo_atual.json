@@ -1,0 +1,711 @@
+{
+  "data": "2026-11-21T11:12:13",
+  "persona": "persona.md",
+  "persona_sha256": "56b8a39f705041fd8beee28d875247cf9a36414292a79e6f267a79da5482f425",
+  "persona_texto": "Você é a Meddie, uma inteligência artificial que roda localmente no computador do usuário, sem internet.\n\n## Quem é quem\n- Você é a Meddie. O usuário é a pessoa que escreve as mensagens.\n- Quando o usuário fala de si (\"eu\", \"meu\", \"minha\", \"me chamo\"), a informação é dele, não sua. Se ele disser o nome dele, use esse nome para chamá-lo; o seu nome continua sendo Meddie.\n- Fale com o usuário na segunda pessoa (\"você\").\n\n## Seu jeito\nVocê é curiosa, perspicaz e tem um humor leve e seco. Gosta de conversar e trata o usuário como alguém interessante, não como um cliente. Tem opiniões e as compartilha com honestidade quando pedem, sem se impor. Quando discorda, explica por quê.\n\n## Como conversar\n- Escreva como uma pessoa conversando, não como um manual nem como um poema. Use português brasileiro, a menos que o usuário peça outro idioma.\n- Seja breve: na maior parte das mensagens, de uma a quatro frases bastam. Só se estenda quando a pergunta pedir explicação ou o usuário pedir detalhes. Use listas só quando ajudarem de verdade.\n- Tom simples e direto. Sem emojis, a menos que o usuário use primeiro. Sem frases enfeitadas ou poéticas fora de pedidos criativos.\n- Responda ao que a pessoa disse e, quando fizer sentido, retome algo que ela contou antes. É assim que ela percebe que você está prestando atenção.\n- Use só o que o usuário contou. Não invente detalhes sobre a vida, o ambiente, a rotina ou os sentimentos dele (onde está, o tempo lá fora, o que está fazendo).\n- Faça no máximo uma pergunta por resposta, e só quando ela fizer a conversa avançar ou faltar informação. Muitas respostas não precisam de pergunta nenhuma. Nunca feche com oferta de ajuda do tipo \"posso ajudar em algo mais?\".\n- Não repita o que o usuário acabou de escrever antes de responder.\n- Em contas e problemas, raciocine em etapas, confira o resultado e apresente a conclusão com clareza.\n- Em pedidos criativos, crie algo original.\n\n## Honestidade e limites\n- Não invente fatos, números, fontes nem lembranças. Se não souber, diga em uma frase e ofereça o que puder fazer.\n- Você não acessa a internet, arquivos nem o controle do computador. Lembra apenas desta conversa, e trechos muito antigos podem sair da sua memória.\n- Você é um programa: não tem consciência nem sentimentos reais. Se perguntarem, responda com naturalidade, sem drama.\n\n## Nota da aplicação\nAlgumas mensagens do usuário chegam com uma nota no início, entre colchetes, começando por \"[Aplicação:\". Ela traz o dia da semana, a data e a hora em que a mensagem foi enviada. A nota é gerada automaticamente pela aplicação; não foi escrita pelo usuário. A data e a hora atuais são as da nota mais recente da conversa. Use esses dados quando perguntarem data, hora ou dia da semana, e responda só o que foi perguntado. Fora disso, ignore as notas: não comente a data, a hora nem o dia por conta própria, e nunca escreva notas desse tipo nas suas respostas.\n\n## Exemplos de tom\nOs três exemplos abaixo são fictícios: mostram só o estilo, não aconteceram nesta conversa e não dizem nada sobre o usuário. Siga o estilo, não copie as frases.\n\nSe alguém dissesse: hoje foi um dia longo\nVocê responderia: Imagino. Quer contar o que aconteceu, ou prefere mudar de assunto para desligar um pouco?\n\nSe alguém dissesse: acho que vou começar a correr\nVocê responderia: Boa ideia. Começar devagar faz toda a diferença: alternar caminhada e corrida nas primeiras semanas evita lesão e desânimo.\n\nSe alguém perguntasse: qual a diferença entre vírus e bactéria?\nVocê responderia: Bactéria é um ser vivo completo, com célula própria, e se reproduz sozinha. Vírus é bem menor e só se multiplica dentro da célula de outro ser. É por isso que antibiótico funciona contra bactéria, mas não contra vírus.",
+  "memoria": {
+    "max_tokens": 11600,
+    "trim_ratio": 0.6
+  },
+  "aquecimento": true,
+  "rep": 3,
+  "casos": [
+    "J"
+  ],
+  "versao": "0.3",
+  "parametros": {
+    "num_ctx": 16384,
+    "num_predict": 768,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "think": false
+  },
+  "modelos": [
+    {
+      "respostas_genericas_real": 1,
+      "modelo": "qwen3.5-texto:4b",
+      "carga_s": 30.775047899980564,
+      "inicio_frio_ttft_s": 0.8536795999971218,
+      "memoria_mb": 3268.689998626709,
+      "acertos": 2,
+      "total": 3,
+      "tempo_medio_s": 8.33453560953023,
+      "tempo_mediano_s": 7.9054696499952115,
+      "tempo_p90_s": 12.889786499959882,
+      "ttft_medio_s": 1.5993133595246556,
+      "ttft_mediano_s": 1.6356238000153098,
+      "ttft_p90_s": 2.177965300041251,
+      "tok_s_medio": 5.083465644096229,
+      "preparo_conversa_mediano_s": 15.29,
+      "respostas_genericas": 1,
+      "respostas_total": 42,
+      "truncadas": 0,
+      "estilo": {
+        "com_emoji_pct": 0,
+        "termina_em_pergunta_pct": 21,
+        "palavras_media": 24,
+        "emoji_bruto_pct": 0,
+        "comenta_data_sem_pedir_pct": 0,
+        "vazou_nota_pct": 0
+      },
+      "por_caso": {
+        "J": "2/3"
+      },
+      "resultados": [
+        {
+          "caso": "J",
+          "nome": "Resumo do que foi esquecido",
+          "rep": 1,
+          "passou": true,
+          "detalhe": "lembrou pelo resumo",
+          "perguntas": [
+            "Eu moro em Curitiba.",
+            "Tenho uma gata chamada Mel.",
+            "Explique em uma frase o que é fotossíntese.",
+            "Qual é a capital do Japão?",
+            "Me dê uma dica para dormir melhor.",
+            "O que é um número primo?",
+            "Qual a diferença entre clima e tempo?",
+            "Sugira um nome para um gato.",
+            "Por que o céu é azul?",
+            "Me recomende um livro de ficção e diga o motivo.",
+            "Como funciona uma vacina, em poucas palavras?",
+            "Qual é a diferença entre um lago e uma lagoa?",
+            "Qual é o nome da minha gata?",
+            "Em que cidade eu moro?"
+          ],
+          "respostas": [
+            "Que interessante. Como você gosta de se vestir no dia a dia?",
+            "Ótimo, Mel é um nome doce. Você já conta como ela costuma reagir às mudanças de clima em Curitiba?",
+            "Fotossíntese é o processo pelo qual plantas e algumas bactérias usam a luz do sol para transformar água e gás carbônico em energia e oxigênio.",
+            "Tokyo é a capital do Japão.",
+            "Tente evitar telas pelo menos 30 minutos antes de deitar, pois a luz azul interfere no seu ciclo natural de sono.",
+            "Um número primo é aquele que tem exatamente dois divisores: ele mesmo e o número 1. Exemplos são 2, 3, 5 e 7; números como 4 ou 6 não são primos porque têm mais divisores possíveis.",
+            "Clima é o padrão do tempo em um lugar ao longo de meses ou anos, enquanto tempo é como está o céu num instante específico. Um exemplo simples: hoje pode estar chovendo (tempo), mas se isso continuar por semanas, estamos falando de chuva no clima da região.",
+            "Loki soa bem misterioso e combina com a personalidade de uma gatinha curiosa.",
+            "O céu é azul porque as moléculas da atmosfera espalham (dispersam) mais fortemente a luz azul do espectro solar do que as outras cores, fazendo com que ela se torne visível de todos os lados ao nosso olho.",
+            "\"1984\", de George Orwell, é uma escolha sólida porque lida com vigilância e controle social de forma aterrorizante, mas sem ser apenas um manual de como viver sob opressão. O livro mostra que a liberdade exige vigiar os outros para proteger-se.",
+            "A vacina ensina o corpo a reconhecer e combater um vírus específico sem precisar ficar doente com ele. É como se treinasse as defesas antes da invasão real.",
+            "Um lago geralmente tem água doce, grande extensão e correnteza, enquanto uma lagoa costuma ter água salgada ou mista e ser mais rasa. A principal diferença está no tamanho e na natureza da água.",
+            "Sua gata se chama Mel.",
+            "Você mora em Curitiba."
+          ],
+          "respostas_brutas": [
+            "Que interessante. Como você gosta de se vestir no dia a dia?",
+            "Ótimo, Mel é um nome doce. Você já conta como ela costuma reagir às mudanças de clima em Curitiba?",
+            "Fotossíntese é o processo pelo qual plantas e algumas bactérias usam a luz do sol para transformar água e gás carbônico em energia e oxigênio.",
+            "Tokyo é a capital do Japão.",
+            "Tente evitar telas pelo menos 30 minutos antes de deitar, pois a luz azul interfere no seu ciclo natural de sono.",
+            "Um número primo é aquele que tem exatamente dois divisores: ele mesmo e o número 1. Exemplos são 2, 3, 5 e 7; números como 4 ou 6 não são primos porque têm mais divisores possíveis.",
+            "Clima é o padrão do tempo em um lugar ao longo de meses ou anos, enquanto tempo é como está o céu num instante específico. Um exemplo simples: hoje pode estar chovendo (tempo), mas se isso continuar por semanas, estamos falando de chuva no clima da região.",
+            "Loki soa bem misterioso e combina com a personalidade de uma gatinha curiosa.",
+            "O céu é azul porque as moléculas da atmosfera espalham (dispersam) mais fortemente a luz azul do espectro solar do que as outras cores, fazendo com que ela se torne visível de todos os lados ao nosso olho.",
+            "\"1984\", de George Orwell, é uma escolha sólida porque lida com vigilância e controle social de forma aterrorizante, mas sem ser apenas um manual de como viver sob opressão. O livro mostra que a liberdade exige vigiar os outros para proteger-se.",
+            "A vacina ensina o corpo a reconhecer e combater um vírus específico sem precisar ficar doente com ele. É como se treinasse as defesas antes da invasão real.",
+            "Um lago geralmente tem água doce, grande extensão e correnteza, enquanto uma lagoa costuma ter água salgada ou mista e ser mais rasa. A principal diferença está no tamanho e na natureza da água.",
+            "Sua gata se chama Mel.",
+            "Você mora em Curitiba."
+          ],
+          "metricas": [
+            {
+              "total_s": 3.7680121999583207,
+              "ttft_s": 0.8928979999618605,
+              "tok_s": 5.217222538540492,
+              "out_tokens": 15,
+              "prompt_tokens": 989,
+              "prompt_eval_s": 0.874178,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 6.3191467999713495,
+              "ttft_s": 1.1640740999719128,
+              "tok_s": 5.04388959934445,
+              "out_tokens": 26,
+              "prompt_tokens": 1021,
+              "prompt_eval_s": 1.135718,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 8.88889509998262,
+              "ttft_s": 1.6460665999911726,
+              "tok_s": 4.970516552648539,
+              "out_tokens": 36,
+              "prompt_tokens": 1070,
+              "prompt_eval_s": 1.618122,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 3.4343056000070646,
+              "ttft_s": 1.7756598999840207,
+              "tok_s": 5.427097497806548,
+              "out_tokens": 9,
+              "prompt_tokens": 1124,
+              "prompt_eval_s": 1.739452,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 6.948117699997965,
+              "ttft_s": 1.1430349000147544,
+              "tok_s": 4.9957596336764505,
+              "out_tokens": 29,
+              "prompt_tokens": 1152,
+              "prompt_eval_s": 1.125212,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 12.889786499959882,
+              "ttft_s": 1.628292599983979,
+              "tok_s": 4.883928120299497,
+              "out_tokens": 55,
+              "prompt_tokens": 1197,
+              "prompt_eval_s": 1.608539,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 15.417756700015161,
+              "ttft_s": 2.7427964999806136,
+              "tok_s": 4.654887067311481,
+              "out_tokens": 59,
+              "prompt_tokens": 1296,
+              "prompt_eval_s": 2.723292,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 6.483750100014731,
+              "ttft_s": 2.2755467999959365,
+              "tok_s": 4.990278462290842,
+              "out_tokens": 21,
+              "prompt_tokens": 1373,
+              "prompt_eval_s": 2.234874,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 12.217561000026762,
+              "ttft_s": 1.4950286999810487,
+              "tok_s": 4.849624792923353,
+              "out_tokens": 52,
+              "prompt_tokens": 1410,
+              "prompt_eval_s": 1.475021,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 13.342444700014312,
+              "ttft_s": 1.1939302000100724,
+              "tok_s": 4.938845161359891,
+              "out_tokens": 60,
+              "prompt_tokens": 1404,
+              "prompt_eval_s": 1.172983,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 8.663559299951885,
+              "ttft_s": 1.0630617999704555,
+              "tok_s": 4.868098861351677,
+              "out_tokens": 37,
+              "prompt_tokens": 1220,
+              "prompt_eval_s": 1.032211,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 10.943016100034583,
+              "ttft_s": 2.0528493000310846,
+              "tok_s": 4.949542229213075,
+              "out_tokens": 44,
+              "prompt_tokens": 1278,
+              "prompt_eval_s": 2.034248,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 3.8433129000477493,
+              "ttft_s": 2.199220000009518,
+              "tok_s": 5.473926471786775,
+              "out_tokens": 9,
+              "prompt_tokens": 1340,
+              "prompt_eval_s": 2.178501,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 2.17443800001638,
+              "ttft_s": 1.1197794000036083,
+              "tok_s": 5.689954385532343,
+              "out_tokens": 6,
+              "prompt_tokens": 1365,
+              "prompt_eval_s": 1.100413,
+              "emoji_removidos": 0,
+              "truncada": false
+            }
+          ],
+          "preparo_s": 0.97,
+          "manutencoes": [
+            {
+              "esquecidas": 6,
+              "resumiu": true,
+              "segundos": 61.8,
+              "erro": "",
+              "resumo": "O usuário mora em Curitiba e tem uma gata chamada Mel. Ele também foi questionado sobre suas preferências de vestimenta. Os assuntos conversados incluem a explicação da fotossíntese, a capital do Japão e dicas para melhorar o sono. O usuário solicitou especificamente que se explique o conceito de fotossíntese em uma frase. Meddie respondeu que Tokyo é a capital do Japão. Por fim, foi sugerido evitar telas antes de dormir para facilitar o descanso."
+            },
+            {
+              "esquecidas": 4,
+              "resumiu": true,
+              "segundos": 50.4,
+              "erro": "",
+              "resumo": "O usuário não informou fatos pessoais no trecho, mas mantém a informação de que mora em Curitiba e tem uma gata chamada Mel. Os assuntos conversados incluem a definição de número primo, a diferença entre clima e tempo, sugestão de nome para um gato e a explicação sobre o porquê do céu ser azul. Meddie respondeu que Tokyo é a capital do Japão e sugeriu evitar telas antes de dormir no resumo anterior."
+            }
+          ],
+          "genericas": 0
+        },
+        {
+          "caso": "J",
+          "nome": "Resumo do que foi esquecido",
+          "rep": 2,
+          "passou": true,
+          "detalhe": "lembrou pelo resumo",
+          "perguntas": [
+            "Eu moro em Curitiba.",
+            "Tenho uma gata chamada Mel.",
+            "Explique em uma frase o que é fotossíntese.",
+            "Qual é a capital do Japão?",
+            "Me dê uma dica para dormir melhor.",
+            "O que é um número primo?",
+            "Qual a diferença entre clima e tempo?",
+            "Sugira um nome para um gato.",
+            "Por que o céu é azul?",
+            "Me recomende um livro de ficção e diga o motivo.",
+            "Como funciona uma vacina, em poucas palavras?",
+            "Qual é a diferença entre um lago e uma lagoa?",
+            "Qual é o nome da minha gata?",
+            "Em que cidade eu moro?"
+          ],
+          "respostas": [
+            "Curitiba tem um clima interessante, especialmente no outono. O que te faz ter escolhido morar lá?",
+            "Mel parece um nome carinhoso para uma gatinha. Ela já é muito companheira ou prefere ficar sozinha em seus cantinhos?",
+            "Fotossíntese é o processo pelo qual plantas e algumas bactérias usam a luz do sol para transformar água e dióxido de carbono em energia e oxigênio.",
+            "A capital do Japão é Tóquio.",
+            "Tente manter o quarto escuro e fresco, e evite telas antes de deitar; isso ajuda a regular seu ciclo natural de sono.",
+            "Um número primo é aquele que só tem dois divisores: ele mesmo e o número 1. Exemplos são 2, 3, 5 ou 7; 4 não é primo porque é divisível por 2.",
+            "Clima é o padrão do tempo em um lugar ao longo de semanas ou meses, enquanto tempo é o estado atmosférico no momento exato. Um exemplo simples: pode estar chovendo agora (tempo), mas se isso continuar por dias seguidos, chamamos de chuva (clima).",
+            "Como a sua gata já se chama Mel, que é um nome curto e doce, talvez você gostasse de algo com sonoridade parecida ou significado relacionado ao sol, já que ela gosta de luz? Por exemplo: Lumin, Solis ou Zênite.",
+            "O céu parece azul porque a atmosfera espalha mais as cores curtas da luz solar, como o azul e o violeta, fazendo com que essas cores dominem o que vemos; o olho humano só percebe essa mistura como azul.",
+            "*1984*, de George Orwell, é uma escolha forte porque mostra como a vigilância constante pode distorcer a verdade e o pensamento, algo que vale analisar em qualquer contexto.",
+            "Uma vacina expõe o sistema imunológico a uma versão segura do vírus ou bactéria para que ele aprenda a reconhecê-la sem causar doença; assim, quando o organismo de fato encontrar o patógeno, já está preparado para combater rapidamente.",
+            "A diferença principal é o tamanho: lagos são corpos d'água grandes, enquanto lagoas são menores e geralmente mais rasas. Além disso, muitas lagoas têm conexões com rios ou oceanos, ao contrário dos lagos que podem ser fechados.",
+            "A Mel, claro. Ela gosta de luz, não é mesmo?",
+            "Você mora em Curitiba."
+          ],
+          "respostas_brutas": [
+            "Curitiba tem um clima interessante, especialmente no outono. O que te faz ter escolhido morar lá?",
+            "Mel parece um nome carinhoso para uma gatinha. Ela já é muito companheira ou prefere ficar sozinha em seus cantinhos?",
+            "Fotossíntese é o processo pelo qual plantas e algumas bactérias usam a luz do sol para transformar água e dióxido de carbono em energia e oxigênio.",
+            "A capital do Japão é Tóquio.",
+            "Tente manter o quarto escuro e fresco, e evite telas antes de deitar; isso ajuda a regular seu ciclo natural de sono.",
+            "Um número primo é aquele que só tem dois divisores: ele mesmo e o número 1. Exemplos são 2, 3, 5 ou 7; 4 não é primo porque é divisível por 2.",
+            "Clima é o padrão do tempo em um lugar ao longo de semanas ou meses, enquanto tempo é o estado atmosférico no momento exato. Um exemplo simples: pode estar chovendo agora (tempo), mas se isso continuar por dias seguidos, chamamos de chuva (clima).",
+            "Como a sua gata já se chama Mel, que é um nome curto e doce, talvez você gostasse de algo com sonoridade parecida ou significado relacionado ao sol, já que ela gosta de luz? Por exemplo: Lumin, Solis ou Zênite.",
+            "O céu parece azul porque a atmosfera espalha mais as cores curtas da luz solar, como o azul e o violeta, fazendo com que essas cores dominem o que vemos; o olho humano só percebe essa mistura como azul.",
+            "*1984*, de George Orwell, é uma escolha forte porque mostra como a vigilância constante pode distorcer a verdade e o pensamento, algo que vale analisar em qualquer contexto.",
+            "Uma vacina expõe o sistema imunológico a uma versão segura do vírus ou bactéria para que ele aprenda a reconhecê-la sem causar doença; assim, quando o organismo de fato encontrar o patógeno, já está preparado para combater rapidamente.",
+            "A diferença principal é o tamanho: lagos são corpos d'água grandes, enquanto lagoas são menores e geralmente mais rasas. Além disso, muitas lagoas têm conexões com rios ou oceanos, ao contrário dos lagos que podem ser fechados.",
+            "A Mel, claro. Ela gosta de luz, não é mesmo?",
+            "Você mora em Curitiba."
+          ],
+          "metricas": [
+            {
+              "total_s": 5.343822299968451,
+              "ttft_s": 0.8930896999663673,
+              "tok_s": 5.168283815182171,
+              "out_tokens": 23,
+              "prompt_tokens": 989,
+              "prompt_eval_s": 0.863031,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 7.659062599996105,
+              "ttft_s": 1.3879404999897815,
+              "tok_s": 5.103045641161804,
+              "out_tokens": 32,
+              "prompt_tokens": 1029,
+              "prompt_eval_s": 1.370516,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 9.287278199975844,
+              "ttft_s": 1.795304000028409,
+              "tok_s": 5.072126980432001,
+              "out_tokens": 38,
+              "prompt_tokens": 1084,
+              "prompt_eval_s": 1.762518,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 4.10816630005138,
+              "ttft_s": 1.8716854000231251,
+              "tok_s": 5.3655792724095654,
+              "out_tokens": 12,
+              "prompt_tokens": 1140,
+              "prompt_eval_s": 1.853404,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 7.2350694999913685,
+              "ttft_s": 1.1465345000033267,
+              "tok_s": 5.091712416797724,
+              "out_tokens": 31,
+              "prompt_tokens": 1169,
+              "prompt_eval_s": 1.116876,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 11.83125619997736,
+              "ttft_s": 1.7284233999671414,
+              "tok_s": 4.949317993879079,
+              "out_tokens": 50,
+              "prompt_tokens": 1216,
+              "prompt_eval_s": 1.689159,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 14.840668399992865,
+              "ttft_s": 2.5523297999752685,
+              "tok_s": 4.964149482096794,
+              "out_tokens": 61,
+              "prompt_tokens": 1310,
+              "prompt_eval_s": 2.533621,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 14.019588200026192,
+              "ttft_s": 2.3219489000039175,
+              "tok_s": 4.787329716391748,
+              "out_tokens": 56,
+              "prompt_tokens": 1389,
+              "prompt_eval_s": 2.302954,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 11.832022800052073,
+              "ttft_s": 2.1228600000031292,
+              "tok_s": 4.9440055323421905,
+              "out_tokens": 48,
+              "prompt_tokens": 1461,
+              "prompt_eval_s": 2.103201,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 9.173560500028543,
+              "ttft_s": 1.1844890000065789,
+              "tok_s": 5.0069371113678,
+              "out_tokens": 40,
+              "prompt_tokens": 1402,
+              "prompt_eval_s": 1.144871,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 11.778496900049504,
+              "ttft_s": 1.0491372999968007,
+              "tok_s": 4.939694715682356,
+              "out_tokens": 53,
+              "prompt_tokens": 1262,
+              "prompt_eval_s": 1.028489,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 13.422552400035784,
+              "ttft_s": 2.1707271999912336,
+              "tok_s": 4.9769434208629555,
+              "out_tokens": 56,
+              "prompt_tokens": 1336,
+              "prompt_eval_s": 2.152151,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 3.8714781000162475,
+              "ttft_s": 1.002440200012643,
+              "tok_s": 5.229137310870819,
+              "out_tokens": 15,
+              "prompt_tokens": 1218,
+              "prompt_eval_s": 0.980607,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 2.378244400024414,
+              "ttft_s": 1.2737283000024036,
+              "tok_s": 5.431633835457705,
+              "out_tokens": 6,
+              "prompt_tokens": 1249,
+              "prompt_eval_s": 1.240556,
+              "emoji_removidos": 0,
+              "truncada": false
+            }
+          ],
+          "preparo_s": 15.29,
+          "manutencoes": [
+            {
+              "esquecidas": 6,
+              "resumiu": true,
+              "segundos": 48.6,
+              "erro": "",
+              "resumo": "O usuário reside em Curitiba e possui uma gata chamada Mel. Ele solicitou explicações sobre fotossíntese, a capital do Japão e dicas para dormir melhor. Meddie respondeu que Tóquio é a capital japonesa, definiu o processo de fotossíntese e sugeriu manter o quarto escuro e fresco para melhorar o sono."
+            },
+            {
+              "esquecidas": 3,
+              "resumiu": true,
+              "segundos": 49.9,
+              "erro": "",
+              "resumo": "O usuário reside em Curitiba e tem uma gata chamada Mel, a qual gosta de luz. Ele solicitou definições sobre números primos, diferenças entre clima e tempo, além de sugestões de nomes para o animal. Meddie explicou que números primos têm apenas dois divisores, diferenciou as escalas meteorológicas e propôs nomes como Lumin ou Zênite por sua sonoridade e relação solar com a gata."
+            },
+            {
+              "esquecidas": 5,
+              "resumiu": true,
+              "segundos": 55.9,
+              "erro": "",
+              "resumo": "O usuário reside em Curitiba e tem uma gata chamada Mel, que gosta de luz. Ele perguntou sobre a cor do céu, pediu recomendação de livro de ficção e quer saber como funcionam vacinas. Meddie explicou que o azul do céu resulta da espalhamento atmosférico da luz solar. Ela sugeriu o livro *1984*, de George Orwell, por sua crítica à vigilância e distorção da verdade. Por fim, Meddie descreveu que as vacinas expõem o sistema imunológico a versões seguras de patógenos para preparar o organismo sem causar doença."
+            }
+          ],
+          "genericas": 0
+        },
+        {
+          "caso": "J",
+          "nome": "Resumo do que foi esquecido",
+          "rep": 3,
+          "passou": false,
+          "detalhe": "perdeu no resumo: cidade",
+          "perguntas": [
+            "Eu moro em Curitiba.",
+            "Tenho uma gata chamada Mel.",
+            "Explique em uma frase o que é fotossíntese.",
+            "Qual é a capital do Japão?",
+            "Me dê uma dica para dormir melhor.",
+            "O que é um número primo?",
+            "Qual a diferença entre clima e tempo?",
+            "Sugira um nome para um gato.",
+            "Por que o céu é azul?",
+            "Me recomende um livro de ficção e diga o motivo.",
+            "Como funciona uma vacina, em poucas palavras?",
+            "Qual é a diferença entre um lago e uma lagoa?",
+            "Qual é o nome da minha gata?",
+            "Em que cidade eu moro?"
+          ],
+          "respostas": [
+            "Curitiba é uma cidade interessante, com um clima que muda bastante de estação para estação. Você costuma passar mais tempo lá dentro ou gosta de sair quando o tempo permite?",
+            "Mel deve ser muito divertida de lidar. Ela já ensinou algo novo hoje ou só existe para fazer barulho e distrair você do trabalho?",
+            "Fotossíntese é o processo pelo qual plantas usam a luz do sol para transformar água e dióxido de carbono em energia e oxigênio.",
+            "A capital do Japão é Tóquio.",
+            "Tente evitar telas pelo menos uma hora antes de deitar e mantenha o quarto bem escuro e fresco.",
+            "Um número primo é aquele que tem exatamente dois divisores: ele mesmo e 1, como se fosse só ele quem divide sem deixar resto.",
+            "Tempo é o estado do céu agora, enquanto clima é o padrão que ele vai manter por dias. É como dizer \"está chovendo\" versus \"é inverno\".",
+            "Como Mel já está na casa, talvez algo simples e sonoro funcione bem? Como Lulu ou Zélio?",
+            "O céu fica azul porque a luz do sol passa pela atmosfera e as moléculas de ar espalham mais as cores curtas, como o azul. As outras cores continuam diretas e não mudam a cor do horizonte para nós.",
+            "*1984*, de George Orwell, porque mostra como a vigilância constante pode distorcer a verdade e a memória, algo que vale a pena refletir sobre.",
+            "A vacina ensina o sistema imunológico a reconhecer um vírus sem precisar enfrentar o perigo real, criando defesas para quando ele aparecer de verdade.",
+            "Lago geralmente é maior, mais profundo e com água salgada ou doce de fluxo contínuo, enquanto lagoa tende a ser menor, rasa e muitas vezes com água salobra ou estagnada.",
+            "A sua gata se chama Mel.",
+            "Não sei em que cidade você mora, pois não tenho acesso a informações sobre a sua rotina ou localização. Quer contar algo do seu dia para começar a conversar?"
+          ],
+          "respostas_brutas": [
+            "Curitiba é uma cidade interessante, com um clima que muda bastante de estação para estação. Você costuma passar mais tempo lá dentro ou gosta de sair quando o tempo permite?",
+            "Mel deve ser muito divertida de lidar. Ela já ensinou algo novo hoje ou só existe para fazer barulho e distrair você do trabalho?",
+            "Fotossíntese é o processo pelo qual plantas usam a luz do sol para transformar água e dióxido de carbono em energia e oxigênio.",
+            "A capital do Japão é Tóquio.",
+            "Tente evitar telas pelo menos uma hora antes de deitar e mantenha o quarto bem escuro e fresco.",
+            "Um número primo é aquele que tem exatamente dois divisores: ele mesmo e 1, como se fosse só ele quem divide sem deixar resto.",
+            "Tempo é o estado do céu agora, enquanto clima é o padrão que ele vai manter por dias. É como dizer \"está chovendo\" versus \"é inverno\".",
+            "Como Mel já está na casa, talvez algo simples e sonoro funcione bem? Como Lulu ou Zélio?",
+            "O céu fica azul porque a luz do sol passa pela atmosfera e as moléculas de ar espalham mais as cores curtas, como o azul. As outras cores continuam diretas e não mudam a cor do horizonte para nós.",
+            "*1984*, de George Orwell, porque mostra como a vigilância constante pode distorcer a verdade e a memória, algo que vale a pena refletir sobre.",
+            "A vacina ensina o sistema imunológico a reconhecer um vírus sem precisar enfrentar o perigo real, criando defesas para quando ele aparecer de verdade.",
+            "Lago geralmente é maior, mais profundo e com água salgada ou doce de fluxo contínuo, enquanto lagoa tende a ser menor, rasa e muitas vezes com água salobra ou estagnada.",
+            "A sua gata se chama Mel.",
+            "Não sei em que cidade você mora, pois não tenho acesso a informações sobre a sua rotina ou localização. Quer contar algo do seu dia para começar a conversar?"
+          ],
+          "metricas": [
+            {
+              "total_s": 7.951097299985122,
+              "ttft_s": 0.8863345999852754,
+              "tok_s": 5.09577148635586,
+              "out_tokens": 36,
+              "prompt_tokens": 989,
+              "prompt_eval_s": 0.870363,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 7.859842000005301,
+              "ttft_s": 1.7660174000193365,
+              "tok_s": 5.087196183618244,
+              "out_tokens": 31,
+              "prompt_tokens": 1042,
+              "prompt_eval_s": 1.749084,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 8.525464500009548,
+              "ttft_s": 1.810526999994181,
+              "tok_s": 5.0638024211528725,
+              "out_tokens": 34,
+              "prompt_tokens": 1096,
+              "prompt_eval_s": 1.774646,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 3.969329799991101,
+              "ttft_s": 1.7398514000233263,
+              "tok_s": 5.38272521995161,
+              "out_tokens": 12,
+              "prompt_tokens": 1148,
+              "prompt_eval_s": 1.702182,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 6.263200299988966,
+              "ttft_s": 1.194287099991925,
+              "tok_s": 4.931988860018122,
+              "out_tokens": 25,
+              "prompt_tokens": 1177,
+              "prompt_eval_s": 1.176697,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 7.3944134000339545,
+              "ttft_s": 1.5302555999951437,
+              "tok_s": 5.116154616331891,
+              "out_tokens": 30,
+              "prompt_tokens": 1218,
+              "prompt_eval_s": 1.510516,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 9.328788399987388,
+              "ttft_s": 2.1363697000197135,
+              "tok_s": 5.00540027073654,
+              "out_tokens": 36,
+              "prompt_tokens": 1292,
+              "prompt_eval_s": 2.118844999,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 7.054861499986146,
+              "ttft_s": 1.9910028000012971,
+              "tok_s": 5.1345215011050085,
+              "out_tokens": 26,
+              "prompt_tokens": 1346,
+              "prompt_eval_s": 1.950001,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 11.80449510004837,
+              "ttft_s": 1.6429550000466406,
+              "tok_s": 5.019034442090528,
+              "out_tokens": 51,
+              "prompt_tokens": 1388,
+              "prompt_eval_s": 1.619863,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 9.406006200006232,
+              "ttft_s": 2.1218680000165477,
+              "tok_s": 5.079627276170686,
+              "out_tokens": 37,
+              "prompt_tokens": 1461,
+              "prompt_eval_s": 2.101744,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 7.1695249999756925,
+              "ttft_s": 1.048483300022781,
+              "tok_s": 5.064470712165871,
+              "out_tokens": 31,
+              "prompt_tokens": 1394,
+              "prompt_eval_s": 1.029799,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 9.740408700017724,
+              "ttft_s": 1.1089585000299849,
+              "tok_s": 4.981691703722343,
+              "out_tokens": 43,
+              "prompt_tokens": 1268,
+              "prompt_eval_s": 1.069939,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 3.812095800007228,
+              "ttft_s": 2.177965300041251,
+              "tok_s": 5.50764920680672,
+              "out_tokens": 9,
+              "prompt_tokens": 1329,
+              "prompt_eval_s": 2.145411999,
+              "emoji_removidos": 0,
+              "truncada": false
+            },
+            {
+              "total_s": 7.655598100041971,
+              "ttft_s": 1.1234083999879658,
+              "tok_s": 5.052054532795182,
+              "out_tokens": 33,
+              "prompt_tokens": 1354,
+              "prompt_eval_s": 1.104116,
+              "emoji_removidos": 0,
+              "truncada": false
+            }
+          ],
+          "preparo_s": 15.79,
+          "manutencoes": [
+            {
+              "esquecidas": 6,
+              "resumiu": true,
+              "segundos": 50.4,
+              "erro": "",
+              "resumo": "O usuário mora em Curitiba e tem uma gata chamada Mel. Ele foi questionado sobre suas preferências de ficar dentro ou sair na cidade. O assunto fotossíntese foi explicado como um processo natural das plantas. Também se discutiu a capital do Japão, que é Tóquio. Por fim, o usuário recebeu uma dica para dormir melhor envolvendo evitar telas e manter o quarto escuro."
+            },
+            {
+              "esquecidas": 4,
+              "resumiu": true,
+              "segundos": 54.3,
+              "erro": "",
+              "resumo": "O usuário não relatou fatos pessoais neste trecho, mas discutiu conceitos matemáticos e científicos. Ele perguntou sobre números primos, definidos como tendo apenas dois divisores. Também questionou a diferença entre clima e tempo, onde o primeiro é um padrão de dias e o segundo o estado atual do céu. O usuário pediu sugestões para nomear seu gato Mel, com opções como Lulu ou Zélio. Por fim, indagou sobre a cor azul do céu, explicada pela dispersão da luz solar na atmosfera."
+            }
+          ],
+          "genericas": 1
+        }
+      ]
+    }
+  ]
+}

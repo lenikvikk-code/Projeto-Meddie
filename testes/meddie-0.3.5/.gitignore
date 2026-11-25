@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# registro de métricas do uso real (só números, mas é da máquina, não do projeto)
+registros/
