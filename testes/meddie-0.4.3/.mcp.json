@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "meddie": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-B", "mcp_meddie.py", "--cliente", "claude"]
+    }
+  }
+}

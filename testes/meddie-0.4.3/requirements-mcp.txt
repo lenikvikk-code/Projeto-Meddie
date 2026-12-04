@@ -1,0 +1,2 @@
+# Necessário só para os adaptadores MCP. A interface local continua independente.
+mcp>=2.3,<3

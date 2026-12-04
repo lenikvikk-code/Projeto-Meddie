@@ -12,6 +12,7 @@ Assistente de conversa que roda 100% local. No notebook: Python + Tkinter + Olla
 | [`testes/meddie-0.3.5/`](testes/meddie-0.3.5) | Ferramentas por regra (calculadora, arquivo anexado, busca BM25 de fatos), metricas sem texto | Falta bateria A-J |
 | [`testes/meddie-0.4.0/`](testes/meddie-0.4.0) | Conversas salvas, aviso de bateria, modelo `qwen3.5-texto:4b`, janela 16384, resumo em listas | Falta validar caso J |
 | [`testes/meddie-0.4.1/`](testes/meddie-0.4.1) | 0.4.0 + manutencao no ocio, retomada curta, resumo que falha nao apaga contexto, persona revisada | Falta medicao na tomada |
+| [Meddie 0.4.3](testes/meddie-0.4.3) | Central MCP local para Codex e Claude Code, com contexto aprovado e pareceres por cliente | Protótipo Windows em revisão |
 | [`testes/meddie-celular/`](testes/meddie-celular) | App Android (Kotlin/Compose + llama.cpp). APK 0.1.0 em `apk/` | Nao testado no aparelho |
 
 Cada pasta e independente: tem o proprio `README.md`, `DIARIO_DE_BORDO.md` (historico, medicoes e pendencias) e scripts de inicio/teste.
