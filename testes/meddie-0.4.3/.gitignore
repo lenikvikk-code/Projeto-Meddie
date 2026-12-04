@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+conversas/
+memoria/memoria_base.json
+metricas/
+desktop.json
+central.sqlite3*
