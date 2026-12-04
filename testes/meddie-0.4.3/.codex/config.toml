@@ -1,0 +1,3 @@
+[mcp_servers.meddie]
+command = "python"
+args = ["-B", "mcp_meddie.py", "--cliente", "codex"]
