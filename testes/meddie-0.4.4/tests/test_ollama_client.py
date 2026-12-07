@@ -103,6 +103,19 @@ class ClientTests(unittest.TestCase):
 
         self.assertEqual(FakeOllama.last_chat_body["options"]["num_predict"], -1)
 
+    def test_request_can_send_images_to_a_selected_model(self):
+        messages = [{"role": "user", "content": "Descreva", "images": ["aGVsbG8="]}]
+
+        list(self.client.chat_stream(messages, model="qwen3.5:4b"))
+
+        self.assertEqual(FakeOllama.last_chat_body["model"], "qwen3.5:4b")
+        self.assertEqual(FakeOllama.last_chat_body["messages"][0]["images"], ["aGVsbG8="])
+
+    def test_chat_once_can_select_a_model_for_internal_analysis(self):
+        self.client.chat_once([{"role": "user", "content": "Resuma"}], model="qwen3.5:4b")
+
+        self.assertEqual(FakeOllama.last_chat_body["model"], "qwen3.5:4b")
+
     def test_model_load_stays_bounded_with_unlimited_chat_responses(self):
         client = OllamaClient(config.replace(self.cfg, num_predict=-1))
 

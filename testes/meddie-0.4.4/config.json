@@ -47,8 +47,8 @@
   "ui": {
     "theme": "escuro",
     "font_size": 11,
-    "width": 1120,
-    "height": 740,
+    "width": 1920,
+    "height": 1144,
     "show_stats": true
   }
 }

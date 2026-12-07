@@ -14,6 +14,9 @@ No Fedora:
 sudo dnf install python3 python3-tkinter
 ```
 
+Para colar imagens da área de transferência no Linux, instale também `xclip` ou
+`xsel` no X11, ou `wl-clipboard` no Wayland.
+
 Instale o Ollama e baixe o modelo base. Para criar o modelo de texto usado por padrão:
 
 ```bash
@@ -29,7 +32,7 @@ No Linux, a bandeja e o atalho global `Ctrl+Alt+M` (específicos do Windows) nã
 
 ## Executar no Windows
 
-Instale Python 3.10+, Tkinter e Ollama. Execute `criar_modelo_texto.bat` uma vez para criar o modelo local e depois `iniciar_maddie.bat`. Os lançadores `.bat` e os recursos de bandeja/atalho do Windows continuam disponíveis.
+Instale Python 3.10+, Tkinter e Ollama. Uma vez, instale os leitores de documentos com `python -m pip install -r requirements.txt`. Execute `criar_modelo_texto.bat` para criar o modelo local e depois `iniciar_maddie.bat`. Os lançadores `.bat` e os recursos de bandeja/atalho do Windows continuam disponíveis.
 
 ## Codex direto e Central MCP
 
@@ -112,7 +115,7 @@ Chatbot local para Windows e Linux. Interface em Tkinter e inferência via **Oll
 - Windows 10/11 ou Linux; 16 GB de RAM recomendados (testado só em CPU: Ryzen 5 5500U, um pente de RAM)
 - Python 3.10+ com Tkinter (veja os pacotes de sistema na seção Linux)
 - Ollama 0.30 ou mais novo
-- Nenhum pacote pip
+- `python-docx`, `python-pptx`, `PyMuPDF`, `Pillow` e `tkinterdnd2` (instalados pelo lançador Linux ou manualmente no Windows com `python -m pip install -r requirements.txt`)
 
 ## Instalar no Windows
 ```powershell
@@ -140,8 +143,11 @@ Ao abrir, a Meddie leva de 20 a 35 s se preparando (estado **Preparando**, na ba
 ## O que tem na tela
 - **Barra lateral:** estado do modelo, aviso de bateria, botão *Nova conversa*, **lista de conversas salvas** (clique para abrir; botão direito para renomear, mostrar o arquivo ou apagar), *Importar…*, estilo da resposta (Preciso, Equilibrado, Criativo), ocupação da memória da conversa, medições da última resposta, *Memória permanente*, *Exportar conversa* e *Ajustes*.
 - **Conversa:** respostas com markdown (negrito, listas, código), hora de cada mensagem (com a data, se for de outro dia) e, abaixo de cada resposta, tempo até o 1º token, velocidade e tamanho.
+- **Anexos:** use *Anexar* ou arraste TXT, Markdown, CSV, JSON, PDF, DOCX, PPTX, PNG ou JPG para a conversa; ao arrastar sobre o chat, aparece **Solte para anexar** sem cobrir a barra lateral nem o campo de mensagem. Com o campo de mensagem em foco, `Ctrl+V` anexa uma imagem da área de transferência; texto continua sendo colado normalmente. PDFs são lidos página por página, sem limite fixo de páginas; textos longos são analisados em partes e consolidados antes da resposta, e páginas digitalizadas são processadas visualmente sob demanda. DOCX e slides têm texto extraído, e imagens incorporadas ao PPTX também podem ser analisadas. Cada mensagem aceita até cinco arquivos de até 20 MB cada (30 MB no total).
 - **Abaixo da conversa:** *Regenerar* (refaz a última resposta) e *Copiar resposta*. Botão direito na conversa copia a seleção.
 - **Enviar** vira **Parar** enquanto a Meddie escreve.
+
+Fotos e páginas visuais são enviadas ao modelo local `qwen3.5:4b`. Se a configuração estiver usando `qwen3.5-texto:4b`, a Meddie troca temporariamente para o modelo visual e o descarrega ao terminar; se ainda não estiver instalado, rode `ollama pull qwen3.5:4b`. PDFs digitais têm todo o texto extraído e documentos extensos são resumidos por partes para caber na janela do modelo; a interface informa o progresso. Páginas digitalizadas são renderizadas e analisadas uma de cada vez. Apresentações têm o texto de cada slide extraído.
 
 ## Conversas salvas
 - Cada conversa é um arquivo `.json` na pasta `conversas/`, gravado **a cada mensagem**. Fechar o app (ou ele cair) não perde a conversa.
@@ -176,6 +182,7 @@ Ao abrir, a Meddie leva de 20 a 35 s se preparando (estado **Preparando**, na ba
 
 ## Memória e privacidade
 - **Conversa:** gravada em `conversas/` (texto puro, nesta máquina), a menos que você desligue em Ajustes. Com a gravação desligada, fica só na RAM e some ao fechar.
+- O texto extraído dos anexos acompanha o histórico local da conversa. As imagens não são gravadas; para regenerar uma resposta visual depois, é preciso anexá-las novamente.
 - **Resumo:** quando a conversa passa do teto, as trocas mais antigas são resumidas pelo próprio modelo e o resumo substitui essas trocas no que vai ao modelo. Na tela e no arquivo, todas as mensagens continuam.
 - **Memória permanente (desligada por padrão):** se você ligar, a Meddie guarda fatos duráveis sobre você em `memoria/memoria_base.json`, em texto puro. Nada entra sem validação: o trecho de origem precisa existir numa mensagem sua, e dados de saúde, finanças, documentos, senhas, endereço e contato são bloqueados. O painel *Memória permanente* mostra, edita e apaga tudo.
 - A avaliação grava em `avaliacao/resultados/` apenas as conversas de teste dela.

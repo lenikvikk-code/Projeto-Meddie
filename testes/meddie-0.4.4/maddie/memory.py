@@ -49,6 +49,7 @@ class Exchange(NamedTuple):
     sent: str                # texto enviado ao modelo (com a nota da aplicação, se houve)
     raw: str | None = None   # resposta exatamente como o modelo gerou (None = igual à exibida)
     hidden: bool = False     # troca interna da aplicação (abertura/retomada); não aparece na tela
+    attachments_text: str = ""
 
     @property
     def for_prompt(self) -> str:
@@ -71,11 +72,14 @@ class ConversationMemory:
 
     # ---------- escrita ----------
     def add_exchange(self, user_text: str, assistant_text: str, sent_text: str | None = None,
-                     auto_trim: bool = True, raw: str | None = None, hidden: bool = False) -> None:
+                     auto_trim: bool = True, raw: str | None = None, hidden: bool = False,
+                     attachments_text: str = "") -> None:
         """Guarda uma troca completa. Com auto_trim, corta em lote se estourar o orçamento."""
         if raw == assistant_text:
             raw = None
-        self._exchanges.append(Exchange(user_text, assistant_text, sent_text or user_text, raw, hidden))
+        self._exchanges.append(
+            Exchange(user_text, assistant_text, sent_text or user_text, raw, hidden, attachments_text)
+        )
         if auto_trim and self.over_budget():
             self.drop_oldest(self.overflow_count())
 
@@ -116,8 +120,11 @@ class ConversationMemory:
     # ---------- conversas salvas (v0.4) ----------
     @staticmethod
     def _as_dicts(exchanges: list[Exchange]) -> list[dict]:
-        return [{"user": ex.user, "assistant": ex.assistant, "sent": ex.sent, "raw": ex.raw,
-                 "hidden": ex.hidden} for ex in exchanges]
+        return [
+            {"user": ex.user, "assistant": ex.assistant, "sent": ex.sent, "raw": ex.raw,
+             "hidden": ex.hidden, "attachments_text": ex.attachments_text}
+            for ex in exchanges
+        ]
 
     def to_dicts(self) -> list[dict]:
         """Trocas em formato JSON, com tudo que o modelo viu (para reabrir sem perder o contexto)."""
@@ -136,10 +143,13 @@ class ConversationMemory:
                 raise ValueError("troca inválida no histórico")
             user, assistant, sent = it.get("user"), it.get("assistant"), it.get("sent")
             raw, hidden = it.get("raw"), it.get("hidden", False)
+            attachments_text = it.get("attachments_text", "")
             if not (isinstance(user, str) and isinstance(assistant, str) and isinstance(sent, str)
-                    and (raw is None or isinstance(raw, str)) and isinstance(hidden, bool)):
+                    and (raw is None or isinstance(raw, str)) and isinstance(hidden, bool)
+                    and isinstance(attachments_text, str)):
                 raise ValueError("troca com campos inválidos no histórico")
-            exchanges.append(Exchange(user, assistant, sent, None if raw == assistant else raw, hidden))
+            exchanges.append(Exchange(user, assistant, sent, None if raw == assistant else raw,
+                                      hidden, attachments_text))
         return exchanges
 
     def load_dicts(self, items: list, summary: str = "", dropped: int = 0,

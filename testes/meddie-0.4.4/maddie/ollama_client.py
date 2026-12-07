@@ -33,6 +33,7 @@ class ResponseCancelled(OllamaError):
 # Medido em 21/11/2026: respostas idênticas, 0,24 GB a menos e carga mais rápida.
 # Não existe no catálogo do Ollama: é criada localmente pelo criar_modelo_texto.bat.
 TEXT_MODEL = "qwen3.5-texto:4b"
+VISION_MODEL = "qwen3.5:4b"
 
 
 def missing_model_hint(model: str) -> str:
@@ -162,9 +163,12 @@ class OllamaClient:
         return self._get_json("/api/version").get("version", "?")
 
     def model_installed(self) -> bool:
+        return self.model_installed_named(self.cfg.model)
+
+    def model_installed_named(self, model: str) -> bool:
         tags = self._get_json("/api/tags").get("models", [])
         names = {m.get("name") for m in tags} | {m.get("model") for m in tags}
-        wanted = self.cfg.model if ":" in self.cfg.model else self.cfg.model + ":latest"
+        wanted = model if ":" in model else model + ":latest"
         return wanted in names
 
     def installed_models(self) -> list[str]:
@@ -242,9 +246,11 @@ class OllamaClient:
 
     def chat_once(self, messages: list[dict], options: dict | None = None, fmt: dict | str | None = None,
                   cancelled: Callable[[], bool] = lambda: False,
-                  stats: ChatStats | None = None) -> str:
+                  stats: ChatStats | None = None, model: str | None = None) -> str:
         """Resposta completa de uma vez (tarefas internas: resumo, extração, aquecimento)."""
-        return "".join(self.chat_stream(messages, cancelled=cancelled, stats=stats, options=options, fmt=fmt))
+        return "".join(self.chat_stream(
+            messages, cancelled=cancelled, stats=stats, options=options, fmt=fmt, model=model
+        ))
 
     def warm_up(self, messages: list[dict], cancelled: Callable[[], bool] = lambda: False,
                 stats: ChatStats | None = None) -> None:
@@ -258,7 +264,8 @@ class OllamaClient:
     def chat_stream(self, messages: list[dict], cancelled: Callable[[], bool] = lambda: False,
                     stats: ChatStats | None = None, options: dict | None = None,
                     fmt: dict | str | None = None, think: bool | None = None,
-                    on_thinking: Callable[[int], None] | None = None) -> Iterator[str]:
+                    on_thinking: Callable[[int], None] | None = None,
+                    model: str | None = None) -> Iterator[str]:
         """Gera os pedaços de texto da resposta conforme chegam.
 
         `options` sobrepõe campos de cfg.model_options() só nesta chamada.
@@ -267,7 +274,7 @@ class OllamaClient:
         (message.thinking): não é devolvido; `on_thinking` recebe o total de caracteres.
         """
         body = {
-            "model": self.cfg.model,
+            "model": model or self.cfg.model,
             "messages": messages,
             "stream": True,
             "think": self.cfg.think if think is None else think,

@@ -330,7 +330,8 @@ class ChatSession:
     def reply(self, user_text: str, cancelled: Callable[[], bool] = lambda: False,
               now=None, think: bool = False,
               on_thinking: Callable[[int], None] | None = None,
-              queued_s: float = 0.0) -> Iterator[str]:
+              queued_s: float = 0.0, attachments_text: str = "",
+              images: tuple[str, ...] | list[str] = (), model: str | None = None) -> Iterator[str]:
         """Envia a mensagem e gera os pedaços da resposta. Ao terminar, guarda a troca.
 
         Se for interrompida (ResponseCancelled), guarda o que já tinha sido escrito.
@@ -347,11 +348,16 @@ class ChatSession:
         if self.memory.tokens() > self.hard_budget():  # manutenção não rodou ou falhou: corte de segurança
             self._forced_trim()
         now = _local(now)
-        noted = needs_time_note(user_text, self._last_note, now)
-        sent = with_time_note(user_text, now) if noted else user_text
+        prompt_text = user_text or "Analise os arquivos anexados."
+        noted = needs_time_note(prompt_text, self._last_note, now)
+        sent = with_time_note(prompt_text, now) if noted else prompt_text
+        if attachments_text:
+            sent += "\n\n" + attachments_text
         if noted:
             self._last_note = now
         messages = self.memory.build_messages(self.system_prompt, sent)
+        if images:
+            messages[-1]["images"] = list(images)
         info = ReplyInfo()
         self.last = info
         filt = EmojiFilter() if self.cfg.strip_emoji and not self._user_uses_emoji(user_text) else None
@@ -365,7 +371,10 @@ class ChatSession:
             info.reply = "".join(shown)
             info.emoji_removed = filt.removed if filt else 0
             if info.reply.strip():
-                self.memory.add_exchange(user_text, info.reply, sent, auto_trim=False, raw=info.raw_reply)
+                self.memory.add_exchange(
+                    user_text or prompt_text, info.reply, sent, auto_trim=False,
+                    raw=info.raw_reply, attachments_text=attachments_text,
+                )
             st = info.stats
             self._trace("resposta", st, primeiro_token_s=info.ttft_s, total_s=info.total_s,
                         fila_s=queued_s, fria=st.load_s > 0.5,
@@ -379,6 +388,8 @@ class ChatSession:
             extra = {"think": True, "on_thinking": on_thinking}
             if self.cfg.num_predict != -1:
                 extra["options"] = {"num_predict": max(self.cfg.num_predict, THINK_MIN_PREDICT)}
+        if model is not None:
+            extra["model"] = model
         try:
             for chunk in self.client.chat_stream(messages, cancelled=cancelled, stats=info.stats, **extra):
                 raw.append(chunk)
@@ -399,10 +410,15 @@ class ChatSession:
 
     def pop_last(self) -> str | None:
         """Desfaz a última troca e devolve o texto do usuário (para 'Regenerar')."""
+        turn = self.pop_last_turn()
+        return turn[0] if turn else None
+
+    def pop_last_turn(self) -> tuple[str, str] | None:
+        """Desfaz a última troca e devolve pergunta e texto dos anexos."""
         ex = self.memory.pop_last()
         if ex is not None and ex.sent != ex.user:
             self._last_note = None  # a nota saiu junto: a próxima mensagem leva outra
-        return ex.user if ex else None
+        return (ex.user, ex.attachments_text) if ex else None
 
     def clear(self) -> bool:
         """Nova conversa. Devolve True se o prompt de sistema mudou (fatos novos na memória base)."""

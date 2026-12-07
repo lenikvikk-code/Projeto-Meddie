@@ -28,8 +28,10 @@ class FakeClient:
         self.extraction = {"fatos": []}
         self.fail_internal = False
 
-    def chat_stream(self, messages, cancelled=lambda: False, stats=None, options=None, fmt=None):
-        self.calls.append({"messages": [dict(m) for m in messages], "options": options, "fmt": fmt})
+    def chat_stream(self, messages, cancelled=lambda: False, stats=None, options=None, fmt=None,
+                    model=None):
+        self.calls.append({"messages": [dict(m) for m in messages], "options": options, "fmt": fmt,
+                           "model": model})
         last = messages[-1]["content"]
         if messages[0]["content"] in (SUMMARY_SYSTEM, EXTRACT_SYSTEM):
             if self.fail_internal:
@@ -117,6 +119,19 @@ class ReplyTests(unittest.TestCase):
         with self.assertRaises(OllamaError):
             list(s.reply("oi", now=T0))
         self.assertEqual(len(s.memory), 0)
+
+    def test_attachments_are_sent_but_do_not_become_user_facts(self):
+        s, c = make(self.tmp.name)
+        extracted = '{"arquivo":"notas.txt","conteudo":"O documento menciona Rafael."}'
+        list(s.reply("Resuma o anexo.", now=T0, attachments_text=extracted,
+                     images=("aGVsbG8=",), model="qwen3.5:4b"))
+
+        sent = c.calls[-1]["messages"][-1]
+        self.assertIn(extracted, sent["content"])
+        self.assertEqual(sent["images"], ["aGVsbG8="])
+        self.assertEqual(c.calls[-1]["model"], "qwen3.5:4b")
+        self.assertEqual(s.memory.user_texts(), ["Resuma o anexo."])
+        self.assertEqual(s.pop_last_turn(), ("Resuma o anexo.", extracted))
 
     def test_pop_last_for_regenerate(self):
         s, c = make(self.tmp.name)
