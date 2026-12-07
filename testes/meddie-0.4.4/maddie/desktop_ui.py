@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import ctypes
 import json
-import os
+import sys
 import threading
 import time
 import tkinter as tk
@@ -13,7 +12,12 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from .desktop import Document, FolderWatch, checked_path, read_document
-from .windows_tray import HOTKEY_TEXT, WindowsTray
+from .system_paths import open_in_file_manager
+
+if sys.platform == "win32":
+    from .windows_tray import HOTKEY_TEXT, WindowsTray
+else:
+    HOTKEY_TEXT = ""
 
 POLL_SECONDS = 2
 NOTIFICATION_GAP = 45
@@ -46,8 +50,10 @@ class DesktopIntegration:
         self.last_notice = float("-inf")
         self.tray_ready = False
         self.panel: DocumentPanel | None = None
-        self.tray = WindowsTray(self._emit)
-        self.tray.start()
+        self.tray = None
+        if sys.platform == "win32":
+            self.tray = WindowsTray(self._emit)
+            self.tray.start()
         try:
             saved = json.loads(self.settings.read_text(encoding="utf-8")).get("pasta")
             if saved:
@@ -113,8 +119,14 @@ class DesktopIntegration:
                 if not name:
                     return
                 folder = Path(name).resolve(strict=True)
-                if not folder.drive or ctypes.windll.kernel32.GetDriveTypeW(f"{folder.drive}\\") != 3:
-                    raise ValueError("Escolha uma pasta num disco local do Windows.")
+                if not folder.is_dir():
+                    raise ValueError("Escolha uma pasta local válida.")
+                if sys.platform == "win32":
+                    import ctypes
+
+                    if not folder.drive or ctypes.windll.kernel32.GetDriveTypeW(
+                            f"{folder.drive}\\") != 3:
+                        raise ValueError("Escolha uma pasta num disco local do Windows.")
             self.settings.write_text(json.dumps({"pasta": str(folder) if folder else None},
                                                 ensure_ascii=False), encoding="utf-8")
         except (OSError, ValueError) as exc:
@@ -136,7 +148,7 @@ class DesktopIntegration:
             self.choose()
             return
         try:
-            os.startfile(str(self.folder))
+            open_in_file_manager(self.folder)
         except OSError as exc:
             self.show()
             messagebox.showerror("Abrir pasta", str(exc), parent=self.root)
@@ -149,7 +161,8 @@ class DesktopIntegration:
 
     def stop(self) -> None:
         self.watch_stop.set()
-        self.tray.stop()
+        if self.tray is not None:
+            self.tray.stop()
 
     def tick_notice(self) -> None:
         if not self.batch or time.monotonic() - self.last_notice < NOTIFICATION_GAP:
@@ -159,7 +172,13 @@ class DesktopIntegration:
         body = ("Chegou um documento. Quer que eu confira os prazos e responsáveis?" if self.batch == 1
                 else f"Chegaram {self.batch} documentos. Quer que eu confira um deles?")
         self.batch = 0
-        self.tray.notify(title, body)
+        self.notify(title, body)
+
+    def notify(self, title: str, message: str, *, event: str = "desktop_notice") -> None:
+        if self.tray is not None:
+            self.tray.notify(title, message, event=event)
+        elif event != "central_open":
+            self.app._note(f"{title}: {message}", transient=True)
 
     def review_next(self) -> None:
         self.show()
@@ -251,7 +270,8 @@ class DocumentPanel:
         ttk.Label(self.window, text=doc.name, wraplength=610).pack(fill="x", padx=16, pady=(16, 4))
         ttk.Label(self.window, text="A análise fica nesta janela. O recorte vai apenas para o Ollama local.",
                   wraplength=610).pack(fill="x", padx=16)
-        self.output = tk.Text(self.window, wrap="word", state="disabled", font=("Segoe UI", 11))
+        family = "DejaVu Sans" if sys.platform.startswith("linux") else "Segoe UI"
+        self.output = tk.Text(self.window, wrap="word", state="disabled", font=(family, 11))
         self.output.pack(fill="both", expand=True, padx=16, pady=10)
         row = ttk.Frame(self.window)
         row.pack(fill="x", padx=16, pady=(0, 14))

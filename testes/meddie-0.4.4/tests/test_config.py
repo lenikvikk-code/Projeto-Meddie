@@ -8,6 +8,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class ConfigTests(unittest.TestCase):
+    def test_project_path_normalizes_windows_separators(self):
+        path = config.project_path("/tmp/meddie", r"data\conversas", "chats.dir")
+        self.assertEqual(path, Path("/tmp/meddie/data/conversas"))
+
+    def test_project_path_rejects_windows_traversal_and_absolute_paths(self):
+        for value in (r"..\fora.json", r"C:\fora.json", "C:/fora.json"):
+            with self.subTest(value=value), self.assertRaises(config.ConfigError):
+                config.project_path("/tmp/meddie", value, "base_memory.file")
+
     def test_project_config_loads_with_required_values(self):
         cfg = config.load(ROOT / "config.json")
         self.assertEqual(cfg.host, "127.0.0.1")   # só loopback
@@ -30,6 +39,16 @@ class ConfigTests(unittest.TestCase):
             config.from_dict({"model": {"num_ctx": 4096, "num_predict": 512}, "memory": {"max_tokens": 3600}})
         with self.assertRaises(config.ConfigError):
             config.from_dict({"memory": {"trim_ratio": 0}})
+
+    def test_unlimited_response_budget_roundtrips_and_reserves_context(self):
+        cfg = config.from_dict({"model": {"num_predict": -1}})
+        self.assertEqual(cfg.model_options()["num_predict"], -1)
+        self.assertEqual(config.from_dict(config.to_dict(cfg)).num_predict, -1)
+
+        with self.assertRaises(config.ConfigError):
+            config.replace(cfg, num_predict=-2)
+        with self.assertRaises(config.ConfigError):
+            config.replace(cfg, memory_max_tokens=16000)
 
     def test_rejects_non_loopback_host(self):
         for host in ("0.0.0.0", "192.168.0.10", "api.exemplo.com"):

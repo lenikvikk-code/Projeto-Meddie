@@ -8,10 +8,10 @@
   "model": {
     "name": "qwen3.5-texto:4b",
     "num_ctx": 16384,
-    "num_predict": 768,
+    "num_predict": -1,
     "temperature": 0.7,
     "top_p": 0.8,
-    "top_k": 20,
+    "top_k": 10,
     "repeat_penalty": null,
     "presence_penalty": null,
     "num_thread": null,
@@ -20,7 +20,7 @@
     "keep_alive": "30m"
   },
   "memory": {
-    "max_tokens": 11600,
+    "max_tokens": 12100,
     "trim_ratio": 0.6,
     "summarize": true,
     "summary_max_tokens": 200,

@@ -248,9 +248,11 @@ class ClientThinkTests(unittest.TestCase):
         self.assertIs(ThinkingServer.last["think"], False)   # sem override: vale o config
 
     def test_text_model_hint_points_to_the_script(self):
-        self.assertIn("criar_modelo_texto.bat", missing_model_hint(TEXT_MODEL))
+        with mock.patch("maddie.ollama_client.sys.platform", "win32"):
+            self.assertIn("criar_modelo_texto.bat", missing_model_hint(TEXT_MODEL))
+        with mock.patch("maddie.ollama_client.sys.platform", "linux"):
+            self.assertIn("criar_modelo_texto_linux.sh", missing_model_hint(TEXT_MODEL))
         self.assertIn("ollama pull qwen3.5:4b", missing_model_hint("qwen3.5:4b"))
-
 
 class PowerTests(unittest.TestCase):
     def test_tasklist_parsing(self):

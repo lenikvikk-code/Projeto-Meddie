@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
 import stat
@@ -9,7 +10,9 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
-PROJECT_DIR = Path.home() / "Obsidian" / "Lenik" / "Projetos" / "Meddie"
+PROJECT_DIR = Path(os.environ.get(
+    "MEDDIE_OBSIDIAN_DIR", str(Path.home() / "Obsidian" / "Lenik" / "Projetos" / "Meddie")
+)).expanduser()
 MAX_BYTES = 96 * 1024
 
 

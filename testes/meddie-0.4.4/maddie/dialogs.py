@@ -18,7 +18,8 @@ DEFAULT = "padrão do modelo"
 
 def history_budget_for(num_ctx: int, num_predict: int) -> int:
     """Teto do histórico proporcional à janela (8192/768 -> 5500; 16384/768 -> 11600)."""
-    return max(500, int(round((num_ctx - num_predict) * 0.74 / 100.0)) * 100)
+    reserved_output = max(0, num_predict)
+    return max(500, int(round((num_ctx - reserved_output) * 0.74 / 100.0)) * 100)
 
 
 class _Dialog(tk.Toplevel):
@@ -85,8 +86,10 @@ class SettingsDialog(_Dialog):
                     "Trocar de modelo recarrega e reaquece (cerca de 30 a 40 s).")
         self._combo("num_ctx", "Janela de contexto (tokens)", ["4096", "8192", "12288", "16384"],
                     str(cfg.num_ctx), "Maior = lembra mais, usa mais RAM e recarrega o modelo.")
+        response_size = "Ilimitado" if cfg.num_predict == -1 else str(cfg.num_predict)
         self._combo("num_predict", "Tamanho máximo da resposta (tokens)",
-                    ["256", "512", "768", "1024", "1536", "2048"], str(cfg.num_predict))
+                    ["256", "512", "768", "1024", "1536", "2048", "Ilimitado"], response_size,
+                    "Ilimitado usa o espaço restante da janela do modelo; a janela ainda é um limite.")
         ka = dict((v, k) for k, v in KEEP_ALIVE)
         self._combo("keep_alive", "Manter o modelo na RAM por", [k for k, _ in KEEP_ALIVE],
                     ka.get(cfg.keep_alive, cfg.keep_alive),
@@ -209,7 +212,9 @@ class SettingsDialog(_Dialog):
     # ---------- leitura ----------
     def _collect(self) -> Config:
         v, old = self.v, self.app.cfg
-        num_ctx, num_predict = int(v["num_ctx"].get()), int(v["num_predict"].get())
+        num_ctx = int(v["num_ctx"].get())
+        predict_value = v["num_predict"].get()
+        num_predict = -1 if predict_value == "Ilimitado" else int(predict_value)
         mem = old.memory_max_tokens
         if (num_ctx, num_predict) != (old.num_ctx, old.num_predict):
             mem = history_budget_for(num_ctx, num_predict)

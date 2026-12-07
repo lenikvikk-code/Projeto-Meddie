@@ -14,7 +14,7 @@ Assistente de conversa que roda 100% local. No notebook: Python + Tkinter + Olla
 | [`testes/meddie-0.4.1/`](testes/meddie-0.4.1) | 0.4.0 + manutencao no ocio, retomada curta, resumo que falha nao apaga contexto, persona revisada | Falta medicao na tomada |
 | [`testes/meddie-0.4.2/`](testes/meddie-0.4.2) | 0.4.1 + bandeja do Windows, atalho Ctrl+Alt+M, pasta monitorada sem modelo, painel de analise local | Prototipo, nao promovida |
 | [`testes/meddie-0.4.3/`](testes/meddie-0.4.3) | Central MCP local para Codex e Claude Code, com contexto aprovado e pareceres por cliente | Prototipo Windows em revisao |
-| [`testes/meddie-0.4.4/`](testes/meddie-0.4.4) | 0.4.3 + execucao direta no Codex a partir da aba Pareceres | Prototipo |
+| [`testes/meddie-0.4.4/`](testes/meddie-0.4.4) | 0.4.3 + execucao direta no Codex a partir da aba Pareceres; Windows e Linux | Prototipo |
 | [`testes/meddie-celular/`](testes/meddie-celular) | App Android (Kotlin/Compose + llama.cpp). APK 0.1.0 em `apk/` | Nao testado no aparelho |
 
 Cada pasta e independente: tem o proprio `README.md`, `DIARIO_DE_BORDO.md` (historico, medicoes e pendencias) e scripts de inicio/teste.
@@ -24,6 +24,13 @@ Cada pasta e independente: tem o proprio `README.md`, `DIARIO_DE_BORDO.md` (hist
 1. Instalar o [Ollama](https://ollama.com) e baixar o modelo: `ollama pull qwen3.5:4b`
 2. Entrar em `meddie-0.3.0/` e rodar `iniciar_maddie.bat`
 3. Testes: `executar_testes.bat`
+
+## Rodar o prototipo 0.4.4 no Linux
+
+A versao 0.4.4 continua sendo um prototipo separado. Instale Python 3, `python3-venv`, Tkinter
+(`python3-tk` no Debian/Ubuntu ou `python3-tkinter` no Fedora) e Ollama. Consulte
+[`testes/meddie-0.4.4/README.md`](testes/meddie-0.4.4/README.md) para criar o modelo e iniciar
+com `iniciar_maddie_linux.sh`; os arquivos `.bat` para Windows permanecem disponíveis.
 
 ## O que nao vai para o repositorio
 

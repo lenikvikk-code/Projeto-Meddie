@@ -6,7 +6,7 @@ import dataclasses
 import json
 import os
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 THEMES = ("escuro", "claro")
@@ -21,6 +21,21 @@ PROFILES = {
 
 class ConfigError(Exception):
     """Configuração inválida ou ilegível."""
+
+
+def _relative_project_path(value: str | Path, field_name: str) -> Path:
+    raw = str(value)
+    path = Path(raw.replace("\\", "/"))
+    windows_path = PureWindowsPath(raw)
+    if (path.is_absolute() or windows_path.is_absolute() or windows_path.drive
+            or ".." in path.parts or ".." in windows_path.parts):
+        raise ConfigError(f"'{field_name}' deve ser um caminho relativo dentro da pasta da Meddie")
+    return path
+
+
+def project_path(base_dir: str | Path, value: str | Path, field_name: str = "path") -> Path:
+    """Resolve um caminho configurado dentro do projeto, aceitando separadores Windows ou POSIX."""
+    return Path(base_dir).resolve() / _relative_project_path(value, field_name)
 
 
 @dataclass(frozen=True)
@@ -116,15 +131,21 @@ def _validate(cfg: Config) -> None:
         )
     if not (1 <= cfg.port <= 65535):
         raise ConfigError(f"Porta inválida: {cfg.port}")
-    for field_name in ("num_ctx", "num_predict", "memory_max_tokens", "summary_max_tokens",
+    for field_name in ("num_ctx", "memory_max_tokens", "summary_max_tokens",
                        "base_memory_max_facts"):
         if getattr(cfg, field_name) < 1:
             raise ConfigError(f"'{field_name}' deve ser >= 1")
-    if cfg.num_predict >= cfg.num_ctx:
-        raise ConfigError("'num_predict' deve ser menor que 'num_ctx'")
-    if cfg.memory_max_tokens + cfg.num_predict >= cfg.num_ctx:
-        raise ConfigError("'memory.max_tokens' + 'num_predict' deve ser menor que 'num_ctx' "
-                          "(sobra espaço para a persona e a mensagem nova)")
+    if cfg.num_predict != -1:
+        if cfg.num_predict < 1:
+            raise ConfigError("'num_predict' deve ser -1 (ilimitado) ou >= 1")
+        if cfg.num_predict >= cfg.num_ctx:
+            raise ConfigError("'num_predict' deve ser menor que 'num_ctx'")
+        if cfg.memory_max_tokens + cfg.num_predict >= cfg.num_ctx:
+            raise ConfigError("'memory.max_tokens' + 'num_predict' deve ser menor que 'num_ctx' "
+                              "(sobra espaço para a persona e a mensagem nova)")
+    elif cfg.memory_max_tokens + 400 >= cfg.num_ctx:
+        raise ConfigError("'memory.max_tokens' deve deixar espaço dentro de 'num_ctx' "
+                          "quando 'num_predict' está ilimitado")
     if not 0 < cfg.memory_trim_ratio < 1:
         raise ConfigError("'memory.trim_ratio' deve estar entre 0 e 1")
     if cfg.connect_timeout_s <= 0 or cfg.read_timeout_s <= 0:
@@ -149,17 +170,15 @@ def _validate(cfg: Config) -> None:
         raise ConfigError("'ui.font_size' deve estar entre 8 e 24")
     if cfg.ui_width < 640 or cfg.ui_height < 480:
         raise ConfigError("Janela mínima: 640x480")
-    if Path(cfg.base_memory_file).is_absolute() or ".." in Path(cfg.base_memory_file).parts:
-        raise ConfigError("'base_memory.file' deve ser um caminho relativo dentro da pasta da Meddie")
-    if (not cfg.chats_dir.strip() or Path(cfg.chats_dir).is_absolute()
-            or ".." in Path(cfg.chats_dir).parts):
+    _relative_project_path(cfg.base_memory_file, "base_memory.file")
+    if not cfg.chats_dir.strip():
         raise ConfigError("'chats.dir' deve ser um caminho relativo dentro da pasta da Meddie")
+    _relative_project_path(cfg.chats_dir, "chats.dir")
     if cfg.resume_max_tokens < 500:
         raise ConfigError("'memory.resume_max_tokens' deve ser pelo menos 500")
     if cfg.idle_compact_s < 0:
         raise ConfigError("'memory.idle_compact_s' não pode ser negativo")
-    if Path(cfg.traces_file).is_absolute() or ".." in Path(cfg.traces_file).parts:
-        raise ConfigError("'traces.file' deve ser um caminho relativo dentro da pasta da Meddie")
+    _relative_project_path(cfg.traces_file, "traces.file")
 
 
 def _opt(value, cast):

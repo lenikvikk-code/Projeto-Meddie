@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterator
 
-from . import __version__
+from . import __version__, config
 from .config import Config
 from .context import _local, needs_time_note, short_context, with_time_note
 from .memory import ConversationMemory, estimate_tokens
@@ -216,9 +216,11 @@ class ChatSession:
         self.persona = persona
         self.base_dir = Path(base_dir)
         self.client = client or OllamaClient(cfg)
-        self.store = FactStore(self.base_dir / cfg.base_memory_file, cfg.base_memory_max_facts)
+        self.store = FactStore(config.project_path(self.base_dir, cfg.base_memory_file, "base_memory.file"),
+                               cfg.base_memory_max_facts)
         self.memory = ConversationMemory(cfg.memory_max_tokens, cfg.memory_trim_ratio)
-        self.traces = TraceLog(self.base_dir / cfg.traces_file, cfg.traces_enabled)
+        self.traces = TraceLog(config.project_path(self.base_dir, cfg.traces_file, "traces.file"),
+                               cfg.traces_enabled)
         self.last = ReplyInfo()
         self._last_note = None  # quando a última nota de data/hora foi enviada
         self._retry_tokens = 0  # resumo falhou: não tentar de novo antes de o histórico chegar aqui
@@ -235,11 +237,11 @@ class ChatSession:
         """Troca a configuração sem mexer no prompt de sistema (isso é do refresh_system)."""
         self.cfg = cfg
         self.client.cfg = cfg
-        self.store.path = self.base_dir / cfg.base_memory_file
+        self.store.path = config.project_path(self.base_dir, cfg.base_memory_file, "base_memory.file")
         self.store.max_facts = cfg.base_memory_max_facts
         self.memory.trim_ratio = cfg.memory_trim_ratio
         self.memory.max_tokens = self.history_budget()
-        self.traces.path = self.base_dir / cfg.traces_file
+        self.traces.path = config.project_path(self.base_dir, cfg.traces_file, "traces.file")
         self.traces.enabled = cfg.traces_enabled
 
     def _trace(self, kind: str, stats: ChatStats | None = None, **extra) -> None:
@@ -265,7 +267,7 @@ class ChatSession:
 
     def history_budget(self) -> int:
         """Tokens que o histórico pode ocupar sem estourar a janela de contexto."""
-        free = (self.cfg.num_ctx - self.cfg.num_predict
+        free = (self.cfg.num_ctx - max(0, self.cfg.num_predict)
                 - estimate_tokens(self.system_prompt) - NEW_MESSAGE_RESERVE)
         return max(MIN_HISTORY_BUDGET, min(self.cfg.memory_max_tokens, free))
 
@@ -275,7 +277,7 @@ class ChatSession:
         Entre `history_budget` (teto normal) e este valor o histórico pode crescer enquanto
         a manutenção espera um momento ocioso ou depois de um resumo que falhou.
         """
-        free = (self.cfg.num_ctx - self.cfg.num_predict
+        free = (self.cfg.num_ctx - max(0, self.cfg.num_predict)
                 - estimate_tokens(self.system_prompt) - NEW_MESSAGE_RESERVE)
         return max(self.history_budget(), free)
 
@@ -374,8 +376,9 @@ class ChatSession:
 
         extra = {}
         if think:  # o raciocínio conta no limite de tokens: folga para sobrar resposta
-            extra = {"think": True, "on_thinking": on_thinking,
-                     "options": {"num_predict": max(self.cfg.num_predict, THINK_MIN_PREDICT)}}
+            extra = {"think": True, "on_thinking": on_thinking}
+            if self.cfg.num_predict != -1:
+                extra["options"] = {"num_predict": max(self.cfg.num_predict, THINK_MIN_PREDICT)}
         try:
             for chunk in self.client.chat_stream(messages, cancelled=cancelled, stats=info.stats, **extra):
                 raw.append(chunk)

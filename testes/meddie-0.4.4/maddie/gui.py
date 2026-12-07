@@ -10,9 +10,9 @@ tarefa está mexendo na memória da conversa.
 
 from __future__ import annotations
 
-import os
 import queue
 import sqlite3
+import sys
 import threading
 import time
 import tkinter as tk
@@ -27,6 +27,7 @@ from .desktop_ui import DesktopIntegration
 from .engine import ChatSession
 from .memory import estimate_tokens
 from .ollama_client import OllamaError, ResponseCancelled
+from .system_paths import open_in_file_manager
 
 THEMES = {
     "escuro": dict(bg="#101013", panel="#17171b", panel2="#212127", border="#2b2b33", fg="#e8e8ec",
@@ -53,8 +54,8 @@ POLL_MS = 30
 TICK_MS = 500
 POWER_MS = 30000
 IDLE_WORK_S = 45   # v0.4.1: manutenção/extração só depois deste tempo sem digitar nem enviar
-FAMILY = "Segoe UI"
-MONO = "Consolas"
+FAMILY = "DejaVu Sans" if sys.platform.startswith("linux") else "Segoe UI"
+MONO = "DejaVu Sans Mono" if sys.platform.startswith("linux") else "Consolas"
 
 
 def num(value: float, digits: int = 1) -> str:
@@ -64,6 +65,8 @@ def num(value: float, digits: int = 1) -> str:
 
 def set_titlebar(window, dark: bool) -> None:
     """Barra de título escura/clara no Windows 10/11 (acompanha o tema). Ignorado se não der."""
+    if sys.platform != "win32":
+        return
     try:
         import ctypes
         window.update_idletasks()
@@ -76,6 +79,8 @@ def set_titlebar(window, dark: bool) -> None:
 
 def enable_dpi_awareness() -> None:
     """Texto nítido em telas com escala > 100% (Windows). Ignorado em outros sistemas."""
+    if sys.platform != "win32":
+        return
     try:
         import ctypes
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -110,7 +115,7 @@ class MaddieApp:
         self._dialogs: dict[str, tk.Toplevel] = {}
         self.scale = max(1.0, root.winfo_fpixels("1i") / 96.0)
         # Conversas salvas (v0.4)
-        self.chat_store = chats.ChatStore(self.base_dir / cfg.chats_dir)
+        self.chat_store = chats.ChatStore(config_mod.project_path(self.base_dir, cfg.chats_dir, "chats.dir"))
         self.chat_path: Path | None = None     # arquivo da conversa aberta (None = ainda não gravada)
         self.chat_created = ""
         self.chat_title = ""
@@ -234,15 +239,18 @@ class MaddieApp:
         side.pack(side="left", fill="y")
         side.pack_propagate(False)
         pad = self.px(16)
+        top = tk.Frame(side, bg=c["panel"])
+        top.pack(fill="x")
 
-        tk.Label(side, text="MADDIE", bg=c["panel"], fg=c["accent"],
+        tk.Label(top, text="MADDIE", bg=c["panel"], fg=c["accent"],
                  font=(FAMILY, self.cfg.ui_font_size + 9, "bold")).pack(anchor="w", padx=pad, pady=(pad, 0))
-        tk.Label(side, text=f"I.A. local · v{__version__}", bg=c["panel"], fg=c["muted"],
+        tk.Label(top, text=f"I.A. local · v{__version__}", bg=c["panel"], fg=c["muted"],
                  font=self.font(-2)).pack(anchor="w", padx=pad)
-        tk.Frame(side, bg=c["accent"], height=2).pack(fill="x", padx=pad, pady=(self.px(10), self.px(12)))
+        tk.Frame(top, bg=c["accent"], height=2).pack(fill="x", padx=pad,
+                                                      pady=(self.px(10), self.px(12)))
 
         # Estado
-        row = tk.Frame(side, bg=c["panel"])
+        row = tk.Frame(top, bg=c["panel"])
         row.pack(fill="x", padx=pad)
         self.status_dot = tk.Canvas(row, width=self.px(12), height=self.px(12), bg=c["panel"],
                                     highlightthickness=0)
@@ -251,19 +259,25 @@ class MaddieApp:
         self._dot = self.status_dot.create_oval(1, 1, d, d, fill=c["muted"], outline="")
         self.status_label = tk.Label(row, text="", bg=c["panel"], fg=c["fg"], font=self.font(-1, "bold"))
         self.status_label.pack(side="left", padx=(self.px(6), 0))
-        self.model_label = tk.Label(side, text="", bg=c["panel"], fg=c["muted"], font=self.font(-2),
+        self.model_label = tk.Label(top, text="", bg=c["panel"], fg=c["muted"], font=self.font(-2),
                                     anchor="w", justify="left", wraplength=self.px(230))
         self.model_label.pack(fill="x", padx=pad, pady=(self.px(4), 0))
-        self.power_label = tk.Label(side, text="", bg=c["panel"], fg=c["warn"], font=self.font(-2),
+        self.power_label = tk.Label(top, text="", bg=c["panel"], fg=c["warn"], font=self.font(-2),
                                     anchor="w", justify="left", wraplength=self.px(230))
         self.power_label.pack(fill="x", padx=pad, pady=(self.px(2), self.px(10)))
 
-        self.new_btn = self.button(side, "+  Nova conversa", self._new_conversation, "primary")
+        self.new_btn = self.button(top, "+  Nova conversa", self._new_conversation, "primary")
         self.new_btn.pack(fill="x", padx=pad)
 
-        # Parte de baixo (empacotada antes da lista, para a lista ocupar o que sobrar)
-        lower = tk.Frame(side, bg=c["panel"])
-        lower.pack(side="bottom", fill="x")
+        lower_viewport = tk.Frame(side, bg=c["panel"])
+        lower_viewport.pack(side="bottom", fill="x")
+        lower_canvas = tk.Canvas(lower_viewport, bg=c["panel"], highlightthickness=0,
+                                 borderwidth=0, height=self.px(1))
+        lower_scroll = ttk.Scrollbar(lower_viewport, orient="vertical", command=lower_canvas.yview)
+        lower_canvas.configure(yscrollcommand=lower_scroll.set)
+        lower = tk.Frame(lower_canvas, bg=c["panel"])
+        lower_window = lower_canvas.create_window((0, 0), window=lower, anchor="nw")
+        lower_canvas.pack(side="left", fill="x", expand=True)
 
         # Perfil de resposta
         self._section(lower, "ESTILO DA RESPOSTA", top=12)
@@ -315,14 +329,17 @@ class MaddieApp:
 
         # Conversas salvas (ocupa o espaço que sobra entre o botão e a parte de baixo)
         head = tk.Frame(side, bg=c["panel"])
-        head.pack(fill="x", padx=pad, pady=(self.px(14), self.px(4)))
+        head_padding = (self.px(14), self.px(4))
+        head.pack(fill="x", padx=pad, pady=head_padding)
         tk.Label(head, text="CONVERSAS", bg=c["panel"], fg=c["muted"],
                  font=self.font(-3, "bold")).pack(side="left")
         self.import_btn = self.button(head, "Importar…", self._import_chat, "ghost",
                                       padx=self.px(6), pady=self.px(1), font=self.font(-3))
         self.import_btn.pack(side="right")
-        box = tk.Frame(side, bg=c["panel"])
+        min_chat_height = self.px(100)
+        box = tk.Frame(side, bg=c["panel"], height=min_chat_height)
         box.pack(fill="both", expand=True, padx=pad)
+        box.pack_propagate(False)
         lscroll = ttk.Scrollbar(box, orient="vertical")
         self.chat_list = tk.Listbox(box, bg=c["panel2"], fg=c["fg"], selectbackground=c["accent_dark"],
                                     selectforeground="#ffffff", font=self.font(-2), activestyle="none",
@@ -334,6 +351,58 @@ class MaddieApp:
         self.chat_list.bind("<<ListboxSelect>>", lambda e: self._on_pick_chat())
         self.chat_list.bind("<Button-3>", self._chat_menu_popup)
         self.chat_list_menu = tk.Menu(self.chat_list, tearoff=0)
+
+        def fit_sidebar() -> None:
+            nonlocal layout_job
+            layout_job = None
+            if not side.winfo_exists():
+                return
+            content_height = lower.winfo_reqheight()
+            available = (side.winfo_height() - top.winfo_reqheight() - head.winfo_reqheight()
+                         - sum(head_padding) - min_chat_height)
+            canvas_height = min(content_height, max(1, available))
+            lower_canvas.configure(height=canvas_height)
+            if content_height > canvas_height:
+                if not lower_scroll.winfo_manager():
+                    lower_scroll.pack(side="right", fill="y")
+            elif lower_scroll.winfo_manager():
+                lower_scroll.pack_forget()
+
+        layout_job = None
+
+        def schedule_sidebar_layout(_event=None) -> None:
+            nonlocal layout_job
+            if layout_job is None:
+                layout_job = self.root.after_idle(fit_sidebar)
+
+        def sync_lower_content(event) -> None:
+            lower_canvas.itemconfigure(lower_window, width=event.width)
+            lower_canvas.configure(scrollregion=lower_canvas.bbox("all"))
+            schedule_sidebar_layout()
+
+        def scroll_lower(event):
+            if getattr(event, "num", None) == 4:
+                delta = -1
+            elif getattr(event, "num", None) == 5:
+                delta = 1
+            else:
+                delta = -1 if event.delta > 0 else 1
+            lower_canvas.yview_scroll(delta, "units")
+            return "break"
+
+        def bind_lower_scroll(widget) -> None:
+            for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                widget.bind(sequence, scroll_lower, add="+")
+            for child in widget.winfo_children():
+                bind_lower_scroll(child)
+
+        lower.bind("<Configure>", lambda _event: lower_canvas.configure(
+            scrollregion=lower_canvas.bbox("all")), add="+")
+        lower_canvas.bind("<Configure>", sync_lower_content, add="+")
+        side.bind("<Configure>", schedule_sidebar_layout, add="+")
+        head.bind("<Configure>", schedule_sidebar_layout, add="+")
+        bind_lower_scroll(lower)
+        schedule_sidebar_layout()
 
     def _section(self, parent, title: str, top: int = 18) -> None:
         tk.Label(parent, text=title, bg=self.c["panel"], fg=self.c["muted"],
@@ -637,7 +706,7 @@ class MaddieApp:
         if kind == "central_results":
             text = "Chegou um parecer." if payload == 1 else f"Chegaram {payload} pareceres."
             self._note(text + " Veja na Central MCP.", transient=True)
-            self.desktop.tray.notify("Meddie · Central MCP", text, event="central_open")
+            self.desktop.notify("Meddie · Central MCP", text, event="central_open")
         elif kind == "central_open":
             self.desktop.show()
             self._open_central(results=True)
@@ -847,7 +916,9 @@ class MaddieApp:
             with self._edit():
                 self._draw_reply_body(entry)
             self.stats_label.configure(text=" · ".join(parts))
-            if st.done_reason == "length":
+            if st.done_reason == "length" and cfg.num_predict == -1:
+                self._note("A resposta chegou ao limite da janela de contexto do modelo.")
+            elif st.done_reason == "length":
                 self._note(f"Resposta cortada no limite de {cfg.num_predict} tokens (ajuste em Ajustes).")
             if st.prompt_tokens + st.output_tokens >= cfg.num_ctx:
                 self._note(f"Aviso: a janela de {cfg.num_ctx} tokens encheu; o começo da conversa pode "
@@ -996,9 +1067,12 @@ class MaddieApp:
                 self._note("Memória permanente " + ("ligada" if new.base_memory_enabled else "desligada")
                            + ". Vale a partir da próxima conversa (botão Nova conversa).")
         if old.chats_dir != new.chats_dir:
-            self.chat_store = chats.ChatStore(self.base_dir / new.chats_dir)
+            self.chat_store = chats.ChatStore(
+                config_mod.project_path(self.base_dir, new.chats_dir, "chats.dir"))
             if self.chat_path is not None and not self.chat_store.is_internal(self.chat_path) \
-                    and old.chats_dir and chats.ChatStore(self.base_dir / old.chats_dir).is_internal(self.chat_path):
+                    and old.chats_dir and chats.ChatStore(
+                        config_mod.project_path(self.base_dir, old.chats_dir, "chats.dir")
+                    ).is_internal(self.chat_path):
                 self.chat_path = None  # a conversa aberta era da pasta antiga: grava uma nova na pasta nova
         if new.chats_save and not old.chats_save and self.state in ("disponivel", "indisponivel"):
             self._save_chat()
@@ -1334,13 +1408,10 @@ class MaddieApp:
 
     def _reveal_chat(self, entry: chats.ChatEntry) -> None:
         try:
-            import subprocess
-            subprocess.Popen(f'explorer /select,"{entry.path}"')
-        except OSError:
-            try:
-                os.startfile(str(entry.path.parent))  # type: ignore[attr-defined]
-            except OSError:
-                pass
+            open_in_file_manager(entry.path, reveal=True)
+        except OSError as exc:
+            messagebox.showerror("Conversas", f"Não consegui abrir a pasta da conversa:\n{exc}",
+                                 parent=self.root)
 
     def _delete_chat(self, entry: chats.ChatEntry) -> None:
         is_current = self._resolved(entry.path) == self._resolved(self.chat_path)

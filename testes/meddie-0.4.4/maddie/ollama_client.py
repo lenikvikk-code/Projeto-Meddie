@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.client
 import json
 import socket
+import sys
 import threading
 from dataclasses import dataclass
 from typing import Callable, Iterator
@@ -36,8 +37,12 @@ TEXT_MODEL = "qwen3.5-texto:4b"
 
 def missing_model_hint(model: str) -> str:
     if model == TEXT_MODEL:
+        script = ("criar_modelo_texto_linux.sh" if sys.platform.startswith("linux")
+                  else "criar_modelo_texto.bat")
+        command = f"rode './{script}'" if sys.platform.startswith("linux") else \
+            f"dê dois cliques em {script}"
         return (f"O modelo '{model}' não está instalado. Ele é criado a partir do qwen3.5:4b: "
-                "rode 'ollama pull qwen3.5:4b' e depois dê dois cliques em criar_modelo_texto.bat "
+                f"rode 'ollama pull qwen3.5:4b' e depois {command} "
                 "(ou troque o modelo em Ajustes).")
     return f"O modelo '{model}' não está instalado. Rode no terminal: ollama pull {model}"
 
@@ -186,14 +191,17 @@ class OllamaClient:
     def load_model(self) -> None:
         """Carrega o modelo na RAM (requisição vazia).
 
-        v0.3: envia as mesmas 'options' do chat. Sem isso o Ollama carregava com o
-        contexto padrão (4096) e RECARREGAVA o modelo na 1ª mensagem, que pede 8192
-        (medido em 14/11/2026: 5 s a mais no primeiro token).
+        Envia as mesmas opções de contexto do chat para evitar recarregar o modelo na
+        primeira mensagem. A requisição vazia fica limitada a 1 token mesmo se o chat
+        estiver configurado para resposta ilimitada.
         """
+        options = self.cfg.model_options()
+        if options["num_predict"] == -1:
+            options["num_predict"] = 1
         conn, resp = self._request(
             "POST", "/api/generate",
             {"model": self.cfg.model, "keep_alive": self.cfg.keep_alive, "stream": False,
-             "options": self.cfg.model_options()},
+             "options": options},
         )
         try:
             if resp.status != 200:

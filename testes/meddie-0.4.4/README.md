@@ -1,6 +1,39 @@
-# Meddie 0.4.4 · Codex direto
+# Meddie 0.4.4 · Windows e Linux
 
-Requisitos: Codex CLI no PATH, login pelo ChatGPT e SDK instalado com `python -m pip install -r requirements-mcp.txt`. Abra `iniciar_maddie.bat`, escolha Central MCP, aprove uma tarefa para Codex e, em Pareceres, clique em **Executar no Codex**. A sessão roda em segundo plano e devolve o texto via MCP.
+## Executar no Linux
+
+Requisitos: Python 3.10+, Tkinter, Ollama e o modelo configurado. No Debian/Ubuntu:
+
+```bash
+sudo apt install python3 python3-venv python3-tk
+```
+
+No Fedora:
+
+```bash
+sudo dnf install python3 python3-tkinter
+```
+
+Instale o Ollama e baixe o modelo base. Para criar o modelo de texto usado por padrão:
+
+```bash
+ollama pull qwen3.5:4b
+chmod +x iniciar_maddie_linux.sh executar_testes_linux.sh criar_modelo_texto_linux.sh
+./criar_modelo_texto_linux.sh
+./iniciar_maddie_linux.sh
+```
+
+O lançador cria `.venv`, instala `requirements.txt` e inicia `ollama serve` em segundo plano se a API local ainda não estiver disponível. Se não quiser criar `qwen3.5-texto:4b`, escolha `qwen3.5:4b` em Ajustes. Rode os testes locais com `./executar_testes_linux.sh`.
+
+No Linux, a bandeja e o atalho global `Ctrl+Alt+M` (específicos do Windows) não são usados. Fechar a janela encerra o app; o monitoramento de documentos e os avisos na conversa funcionam enquanto a janela estiver aberta. Para abrir pastas, é necessário ter `xdg-open` disponível.
+
+## Executar no Windows
+
+Instale Python 3.10+, Tkinter e Ollama. Execute `criar_modelo_texto.bat` uma vez para criar o modelo local e depois `iniciar_maddie.bat`. Os lançadores `.bat` e os recursos de bandeja/atalho do Windows continuam disponíveis.
+
+## Codex direto e Central MCP
+
+Requisitos: Codex CLI no PATH, login pelo ChatGPT e SDK instalado com `python -m pip install -r requirements-mcp.txt`. Abra a Meddie, escolha Central MCP, aprove uma tarefa para Codex e, em Pareceres, clique em **Executar no Codex**. A sessão roda em segundo plano e devolve o texto via MCP.
 
 # Meddie I.A. 0.4.3 · Central MCP local
 
@@ -8,7 +41,8 @@ Requisitos: Codex CLI no PATH, login pelo ChatGPT e SDK instalado com `python -m
 
 1. Abra `iniciar_maddie.bat` e clique em **Central MCP**. Na aba **Obsidian**,
    a pesquisa usa FTS5 em memória, somente nos arquivos Markdown do primeiro nível
-   de `C:\Users\lenik\Obsidian\Lenik\Projetos\Meddie`. Mostra arquivo e linha,
+   de `~/Obsidian/Lenik/Projetos/Meddie` (ou no caminho definido por
+   `MEDDIE_OBSIDIAN_DIR`). Mostra arquivo e linha,
    pula o cabeçalho YAML e funciona sem Ollama.
 2. Selecione só os trechos relevantes e use **Adicionar trecho ao rascunho**.
    Na aba **Nova tarefa**, revise o título, o pedido, o contexto e o destino.
@@ -17,7 +51,8 @@ Requisitos: Codex CLI no PATH, login pelo ChatGPT e SDK instalado com `python -m
    `.codex/config.toml` e `.mcp.json` locais para o servidor `meddie`.
    Confirme as ferramentas em `/mcp` em cada cliente. O adaptador usa o
    SDK Python `mcp` 2.x. Se faltar no Python que roda o comando, instale
-   `python -m pip install -r requirements-mcp.txt`.
+   `python -m pip install -r requirements-mcp.txt` (Linux: use `python3` ou
+   `.venv/bin/python`, conforme a instalação).
 4. Nos clientes, peça: **“Liste as tarefas da Meddie via MCP, leia o contexto
    aprovado da tarefa [ID] e registre seu parecer pelo MCP da Meddie.”**
    A aba **Pareceres** mostra os resultados lado a lado. Use **Atualizar** ou
@@ -31,12 +66,14 @@ Revogar tira a tarefa do MCP e impede novas consultas, mas não recolhe
 texto que o cliente já leu. Ao usar modelos remotos, o contexto aprovado
 pode sair do PC. A aprovação é feita na janela da Meddie.
 
-O protótipo usa dois processos stdio e um banco SQLite comum. O campo
+O protótipo usa dois processos stdio e um banco SQLite comum. No Linux, ajuste o campo
+`command` dos arquivos de configuração MCP para `python3` ou para o caminho absoluto
+de `.venv/bin/python`; no Windows, mantenha `python`. O campo
 `--cliente` identifica cada adaptador pela configuração local. Ele não autentica
 outros programas que já tenham acesso aos arquivos do usuário no Windows.
 A Meddie ainda não dispara sessões do Codex e do Claude por conta própria.
 
-## Teste em dois minutos
+## Teste em dois minutos (Windows)
 
 1. Execute **`iniciar_maddie.bat`**. Esta é uma instalação separada com a persona
    da 0.4.1. Ela começa sem conversas e com memória permanente desligada.
@@ -67,17 +104,17 @@ instalado, use **Ajustes**. O modelo padrão é `qwen3.5-texto:4b`. Ao sair do
 protótipo, o modelo fica no Ollama até o prazo normal de inatividade. Isso
 facilita a comparação com a 0.4.1.
 
-Chatbot local para Windows. Interface em Tkinter e inferência via **Ollama** em `127.0.0.1`. Nenhuma mensagem sai do computador e não há dependência de serviço de IA remoto.
+Chatbot local para Windows e Linux. Interface em Tkinter e inferência via **Ollama** em `127.0.0.1`. Nenhuma mensagem sai do computador e não há dependência de serviço de IA remoto.
 
 > Estado do projeto, histórico de decisões, medições e próximos passos: **[DIARIO_DE_BORDO.md](DIARIO_DE_BORDO.md)**.
 
 ## Requisitos
-- Windows 10/11, 16 GB de RAM (testado só em CPU: Ryzen 5 5500U, um pente de RAM)
-- Python 3.10+ com Tkinter
+- Windows 10/11 ou Linux; 16 GB de RAM recomendados (testado só em CPU: Ryzen 5 5500U, um pente de RAM)
+- Python 3.10+ com Tkinter (veja os pacotes de sistema na seção Linux)
 - Ollama 0.30 ou mais novo
 - Nenhum pacote pip
 
-## Instalar
+## Instalar no Windows
 ```powershell
 winget install --id Ollama.Ollama -e
 ollama pull qwen3.5:4b          # cerca de 3,3 GB, uma vez
@@ -120,7 +157,7 @@ Ao abrir, a Meddie leva de 20 a 35 s se preparando (estado **Preparando**, na ba
 |---|---|---|
 | `model.name` | `qwen3.5:4b` | Modelo do Ollama. Modelos `*-cloud` são recusados. Recomendado: `qwen3.5-texto:4b` (ver Instalar) |
 | `model.num_ctx` | `16384` | Janela de contexto. Mudar recarrega o modelo |
-| `model.num_predict` | `768` | Tamanho máximo da resposta |
+| `model.num_predict` | `768` | Tamanho máximo da resposta; `-1` usa o espaço restante da janela de contexto |
 | `model.temperature` / `top_p` / `top_k` | `0.7` / `0.8` / `20` | Perfil Equilibrado. Preciso = 0,3/0,8; Criativo = 1,0/0,95 |
 | `model.repeat_penalty` / `presence_penalty` | `null` | `null` usa o padrão do modelo |
 | `model.num_thread` / `num_batch` | `null` | `null` deixa o Ollama decidir (medido: 6 threads é o melhor neste notebook). Mudar recarrega o modelo |
@@ -145,7 +182,7 @@ Ao abrir, a Meddie leva de 20 a 35 s se preparando (estado **Preparando**, na ba
 
 ## Testes
 ```powershell
-python -m unittest discover -s tests -t . -v                      # 106 testes (1 pulado), sem Ollama
+python -m unittest discover -s tests -t . -v                      # 138 testes (1 pulado), sem Ollama
 set MADDIE_TEST_REAL=1 && python -m unittest tests.test_real_ollama -v   # fumaça real
 python avaliacao\avaliar.py                                       # bateria A–J real, cerca de 25 min
 python avaliacao\avaliar.py --casos B I J --rep 1                 # só alguns casos

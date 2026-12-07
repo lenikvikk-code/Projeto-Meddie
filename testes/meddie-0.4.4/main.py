@@ -8,7 +8,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
-from maddie import config, gui, personality  # noqa: E402
+from maddie import config, personality  # noqa: E402
 
 
 def _fatal(msg: str) -> None:
@@ -30,10 +30,26 @@ def _fatal(msg: str) -> None:
 def main() -> None:
     try:
         cfg = config.load(BASE_DIR / "config.json")
-        persona = personality.load_persona(BASE_DIR / cfg.persona_file)
+        persona_path = Path(cfg.persona_file)
+        if not persona_path.is_absolute():
+            persona_path = BASE_DIR / cfg.persona_file.replace("\\", "/")
+        persona = personality.load_persona(persona_path)
     except (config.ConfigError, personality.PersonalityError) as exc:
         _fatal(str(exc))
         return
+    try:
+        from maddie import gui
+    except ImportError as exc:
+        if getattr(exc, "name", "") in {"_tkinter", "tkinter"}:
+            if sys.platform.startswith("linux"):
+                msg = ("O Tkinter não está instalado para esta versão do Python. "
+                       "No Debian/Ubuntu, instale com 'sudo apt install python3-tk'; "
+                       "no Fedora, use 'sudo dnf install python3-tkinter'.")
+            else:
+                msg = "O Tkinter não está disponível nesta instalação do Python."
+            _fatal(msg)
+            return
+        raise
     gui.run(cfg, persona, BASE_DIR)
 
 
