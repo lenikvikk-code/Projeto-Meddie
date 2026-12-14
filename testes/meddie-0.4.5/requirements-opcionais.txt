@@ -1,0 +1,4 @@
+-r requirements-voz.txt
+-r requirements-mcp.txt
+pypdf==7.4.0
+psutil==7.2.2
