@@ -93,7 +93,7 @@ class Config:
 
     voice_enabled: bool = True
     voice_stt: str = "base"
-    voice_tts: str = "maria"
+    voice_tts: str = "dora"
     voice_silence_ms: int = 1200
     voice_post_ms: int = 250
     voice_threshold: float = 0.5

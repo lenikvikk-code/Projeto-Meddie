@@ -24,7 +24,7 @@ O botão **Encerrar** na tela de voz fecha o programa. Com a bandeja ativa, o X 
 
 ## Escolha de voz
 
-Ouça Maria, Helena e Dora. Cada gravação tem as cinco falas do mesmo roteiro. **Maria é provisória** pela rapidez de síntese no Windows. Para trocar, selecione **Voz e desempenho → Voz da Meddie**. No Linux use Helena ou Dora. A identidade vocal depende da escolha de Lenik.
+**Dora é a voz padrão** no Windows e no Linux. Para trocar, selecione **Voz e desempenho → Voz da Meddie**. Helena também funciona nos dois sistemas. Maria requer Windows.
 
 ## Controles
 

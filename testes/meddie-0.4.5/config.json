@@ -2,7 +2,7 @@
   "experimentos": {
     "voice_enabled": true,
     "voice_stt": "base",
-    "voice_tts": "maria",
+    "voice_tts": "dora",
     "voice_silence_ms": 1200,
     "voice_post_ms": 250,
     "voice_threshold": 0.5,
