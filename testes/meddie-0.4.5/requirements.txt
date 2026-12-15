@@ -1,0 +1,3 @@
+# Meddie I.A. 0.4.5. O chat local por texto usa a biblioteca padrão do Python
+# com Tkinter. Ollama e o modelo configurado são instalados separadamente.
+# Para opcionais veja LICENCAS.md, requirements-voz.txt e requirements-mcp.txt.

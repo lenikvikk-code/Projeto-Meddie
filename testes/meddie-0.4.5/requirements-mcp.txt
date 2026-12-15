@@ -1,0 +1,4 @@
+# Serviço local MCP via stdio. Não instala os clientes.
+-c requirements-constraints.txt
+mcp==2.3.0
+mcp-types==2.3.0
